@@ -56,13 +56,13 @@ struct SymbolTable {
 	Instance find(string name) const;
 };
 
-// Variables in Choy are compound (type, interface)
+// Variables in Bok are compound (type, interface)
 // Variables in flow are channels (type)
 // Variables in chp are data (fixed, float, bool)
 // Variables in hse and prs are wires (bool)
 
 // How do I map variables in chp back to bok?
-// Choy should have some structure to keep track of instances. but does scope matter? Scope only matters to avoid overlap of variable names, so only matters during interpretation.
+// Bok should have some structure to keep track of instances. but does scope matter? Scope only matters to avoid overlap of variable names, so only matters during interpretation.
 
 
 /*Instance at(Module &types, SymbolTable &symb, vector<int> idx);

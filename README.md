@@ -1,10 +1,10 @@
-# Choy
+# Bok
 
-Choy is a compiler framework for hardware description languages within the Bok CAD ecosystem. It provides a flexible architecture for representing, analyzing, and transforming hierarchical hardware designs with a focus on asynchronous circuits.
+Bok is a compiler framework for hardware description languages within the Bok CAD ecosystem. It provides a flexible architecture for representing, analyzing, and transforming hierarchical hardware designs with a focus on asynchronous circuits.
 
 ## Overview
 
-Choy serves as the foundational layer of the Bok hardware compilation and verification system. It provides:
+Bok serves as the foundational layer of the Bok hardware compilation and verification system. It provides:
 
 - A modular architecture for organizing hardware designs
 - A type system supporting both data types and interfaces
@@ -13,11 +13,11 @@ Choy serves as the foundational layer of the Bok hardware compilation and verifi
 - Variable expansion and scope management
 - Cross-module type and function resolution
 
-Choy is designed to accommodate hardware specifications at various levels of abstraction, from high-level communicating processes (CHP) down to production rule sets (PRS) for asynchronous circuit implementation.
+Bok is designed to accommodate hardware specifications at various levels of abstraction, from high-level communicating processes (CHP) down to production rule sets (PRS) for asynchronous circuit implementation.
 
 ## Architecture
 
-Choy uses a hierarchical organization model:
+Bok uses a hierarchical organization model:
 
 - **Program**: Top-level container for all modules
 - **Module**: Compilation units containing terms and types
@@ -48,7 +48,7 @@ Choy uses a hierarchical organization model:
 
 ### Type System
 
-Choy supports two fundamental kinds of types:
+Bok supports two fundamental kinds of types:
 - **Regular Types** (`TYPE`): Can have both data members and methods
 - **Interfaces** (`INTERFACE`): Can only have methods
 
@@ -88,7 +88,7 @@ make coverage
 
 ## Integration
 
-Choy is designed to integrate with other components in the Bok ecosystem:
+Bok is designed to integrate with other components in the Bok ecosystem:
 
 - Relies on `parse` and `common` libraries
 - Potentially targets LLVM/MLIR for code generation
