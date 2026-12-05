@@ -6,7 +6,7 @@
 
 namespace bok {
 
-const std::string label = "ch-";
+const std::string label = "bok-";
 
 Typename::Typename() {
 }
