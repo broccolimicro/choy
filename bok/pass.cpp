@@ -6,7 +6,7 @@
 #include <common/timer.h>
 #include <common/text.h>
 
-namespace choy {
+namespace bok {
 
 Target::Target() {
 	progress = false;

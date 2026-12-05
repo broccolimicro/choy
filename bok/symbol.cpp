@@ -1,6 +1,6 @@
 #include "symbol.h"
 
-namespace choy {
+namespace bok {
 
 Scope::Scope() {
 	parent = -1;

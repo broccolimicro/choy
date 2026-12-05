@@ -5,7 +5,7 @@
 #include <string>
 #include <any>
 
-namespace choy {
+namespace bok {
 
 // This is used to store data from analysis passes.
 struct Metadata {

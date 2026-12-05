@@ -2,7 +2,7 @@
 
 #include <common/message.h>
 
-namespace choy {
+namespace bok {
 
 TypeId::TypeId() {
 	mod = -1;

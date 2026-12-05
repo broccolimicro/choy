@@ -6,7 +6,7 @@
 using std::vector;
 using std::string;
 
-namespace choy {
+namespace bok {
 
 // TypeId is a reference to a specific type within a specific module
 // Used to uniquely identify a type across the entire program

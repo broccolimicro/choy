@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 #include <common/text.h>
-#include <choy/expand.h>
+#include <bok/expand.h>
 
-using namespace choy;
+using namespace bok;
 
 // Helper function to create a program with nested types for testing
 Program createNestedTypesProgram() {

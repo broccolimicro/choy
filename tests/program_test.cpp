@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
-#include <choy/program.h>
+#include <bok/program.h>
 
-using namespace choy;
+using namespace bok;
 
 // Setup helper function to create a test program with modules and types
 Program createTestProgram() {

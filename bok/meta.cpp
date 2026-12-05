@@ -1,7 +1,7 @@
 #include "meta.h"
 #include "term.h"
 
-namespace choy {
+namespace bok {
 
 Metadata::Metadata(std::string dialect) {
 	this->dialect = dialect;

@@ -1,6 +1,6 @@
 #include "term.h"
 
-namespace choy {
+namespace bok {
 
 Variant::Variant(Metadata meta, std::any def, int super) : meta(meta) {
 	this->super = super;

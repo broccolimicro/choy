@@ -1,14 +1,14 @@
 #pragma once
 
 #include <parse/factory.h>
-#include <choy/program.h>
-#include <choy/proto.h>
+#include <bok/program.h>
+#include <bok/proto.h>
 
 #include <filesystem>
 
 namespace fs = std::filesystem;
 
-namespace choy {
+namespace bok {
 
 struct Project;
 struct Filetype;

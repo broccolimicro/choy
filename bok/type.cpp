@@ -1,6 +1,6 @@
 #include "type.h"
 
-namespace choy {
+namespace bok {
 
 Type::Type() {
 	// Default constructor creates an empty type

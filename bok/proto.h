@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace choy {
+namespace bok {
 
 struct Typename {
 	Typename();

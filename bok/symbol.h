@@ -12,7 +12,7 @@ using std::vector;
 using std::string;
 using std::any;
 
-namespace choy {
+namespace bok {
 
 // TODO(edward.bingham) Syntax directed translation from CHP to val-rdy
 // dataflow blocks to map to FPGA Golang runtime with thread bool for parallel
@@ -61,7 +61,7 @@ struct SymbolTable {
 // Variables in chp are data (fixed, float, bool)
 // Variables in hse and prs are wires (bool)
 
-// How do I map variables in chp back to choy?
+// How do I map variables in chp back to bok?
 // Choy should have some structure to keep track of instances. but does scope matter? Scope only matters to avoid overlap of variable names, so only matters during interpretation.
 
 

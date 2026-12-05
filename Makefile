@@ -1,4 +1,4 @@
-NAME          = choy
+NAME          = bok
 DEPEND        = boolean parse common
 TEST_DEPEND   = boolean parse common
 

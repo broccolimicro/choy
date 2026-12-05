@@ -11,7 +11,7 @@
 #include <parse/syntax.h>
 #include <parse/tokenizer.h>
 
-namespace choy {
+namespace bok {
 
 struct Variant {
 	std::any def;

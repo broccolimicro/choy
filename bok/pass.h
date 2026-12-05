@@ -2,12 +2,12 @@
 
 #include <common/standard.h>
 
-#include <choy/program.h>
-#include <choy/project.h>
+#include <bok/program.h>
+#include <bok/project.h>
 
 #include <boolean/cover.h>
 
-namespace choy {
+namespace bok {
 
 struct Target {
 	std::map<std::string, std::string> enums;

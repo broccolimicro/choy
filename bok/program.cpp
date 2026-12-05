@@ -1,6 +1,6 @@
 #include "program.h"
 
-namespace choy {
+namespace bok {
 
 Module::Module() {
 	isTech = false;

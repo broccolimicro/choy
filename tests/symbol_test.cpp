@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
-#include <choy/symbol.h>
+#include <bok/symbol.h>
 
-using namespace choy;
+using namespace bok;
 
 // Helper function to set up a basic scope
 Scope createTestScope() {

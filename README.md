@@ -68,7 +68,7 @@ The dialect system allows for multiple hardware description languages to coexist
 
 ## Building
 
-To build the choy library:
+To build the bok library:
 
 ```bash
 make lib

@@ -4,7 +4,7 @@
 #include <common/hash.h>
 #include <common/text.h>
 
-namespace choy {
+namespace bok {
 
 const std::string label = "ch-";
 
