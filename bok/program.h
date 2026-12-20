@@ -4,6 +4,7 @@
 #include "type.h"
 #include "proto.h"
 
+#include <common/index_vector.h>
 #include <vector>
 #include <string>
 
@@ -17,15 +18,12 @@ namespace bok {
 struct Module {
 	string name;  // Module name that serves as a namespace identifier
 	vector<Term> terms;  // Collection of function/process definitions in this module
-	vector<Type> types;  // Collection of types defined in this module
+	vector<int> types;  // Program type IDs in declaration order
 	vector<pair<string, string> > aliases;  // Type aliases for this module
 	bool isTech;
 
 	Module();
 	~Module();
-
-	// Prints the module contents for debugging
-	void print() const;
 };
 
 // Program is the top-level container for all modules in a program
@@ -33,6 +31,7 @@ struct Program {
 	Program();
 	~Program();
 
+	index_vector<Type> types;  // Append through createType only
 	vector<Module> mods;  // All modules in the program
 
 	int global;  // Index of the global module containing built-in types
@@ -45,16 +44,16 @@ struct Program {
 	int getModule(string name);
 
 	// These operations use only the specified module, without global fallback.
-	TypeId createType(int mod, Type type);
+	int createType(int mod, Type type);
 	TermId createTerm(int mod, Term term);
-	TypeId findType(int mod, const string &name) const;
+	int findType(int mod, const string &name) const;
 	vector<TermId> findTerms(int mod, const Decl &decl) const;
 	TermId getTerm(int mod, Decl decl);
 
 	// Finds a type across all modules by its qualified name
 	// First searches in the global module, then in the module at 'index'
 	// For qualified names (like "mod.type"), searches in the specified module
-	TypeId findType(string mod, string name, int index=-1) const;
+	int findType(string mod, string name, int index=-1) const;
 
 	// Converts a typename into an instance
 	Instance findInstance(Typename type, string name, int index=-1) const;
@@ -67,7 +66,7 @@ struct Program {
 	vector<TermId> findTerms(Prototype proto, int index=-1) const;
 	TermId getTerm(Prototype proto, int index=-1);
 
-	Typename getTypename(TypeId idx, std::vector<int> size=std::vector<int>()) const;
+	Typename getTypename(int idx, std::vector<int> size=std::vector<int>()) const;
 	Typename getTypename(const Instance &inst) const;
 	Prototype getPrototype(const Decl &decl, std::string mod="") const;
 	Prototype getPrototype(TermId idx) const;
@@ -76,19 +75,19 @@ struct Program {
 	TermId next(TermId idx) const;
 	TermId end() const;
 
-	bool modValid(TypeId idx) const;
-	bool typeValid(TypeId idx) const;
+	bool modValid(int mod) const;
+	bool typeValid(int idx) const;
 	bool modValid(TermId idx) const;
 	bool termValid(TermId idx) const;
 	bool varValid(TermId idx) const;
 
-	// Returns a const reference to the type at the specified TypeId
-	const Module &modAt(TypeId idx) const;
-	const Type &typeAt(TypeId idx) const;
+	// Returns a const reference to the type at the specified type ID
+	const Module &modAt(int mod) const;
+	const Type &typeAt(int idx) const;
 	
-	// Returns a mutable reference to the type at the specified TypeId
-	Module &modAt(TypeId idx);
-	Type &typeAt(TypeId idx);
+	// Returns a mutable reference to the type at the specified type ID
+	Module &modAt(int mod);
+	Type &typeAt(int idx);
 
 	// Returns a const reference to the term at the specified TermId
 	const Module &modAt(TermId idx) const;
@@ -104,7 +103,7 @@ struct Program {
 
 	// Prints the program contents for debugging
 	void print(TermId id) const;
-	void print(TypeId id) const;
+	void print(int id) const;
 	void print(const Decl &decl) const;
 	void print(const Instance &inst) const;
 	void print(const Type &type) const;

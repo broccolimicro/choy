@@ -93,11 +93,14 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 - A data type describes stored data and an interface describes supported behavior.
 - **Pending** Bok owns the concrete type and term registry and implements arithmetic's TypeSet directly.
 - Program manages declaration creation and lookup.
-- **Pending** Program stores types and terms in separate flat index_vector registries.
-- **Pending** Type and term IDs are program-wide integers with -1 for absence.
-- **Pending** Both registries are append-only during compilation.
-- **Pending** Modules list type and term IDs in declaration order.
-- **Pending** Each type and term records its owning module.
+- Program stores types in an append-only index_vector with program-wide integer IDs.
+- An absent type uses -1 regardless of module qualification.
+- Modules list type IDs in declaration order.
+- Each registered type records its owning module.
+- **Pending** Program stores terms in an append-only index_vector with program-wide integer IDs.
+- **Pending** An absent term uses -1.
+- **Pending** Modules list term IDs in declaration order.
+- **Pending** Each registered term records its owning module.
 - **Pending** VariantId pairs a term ID with a variant index local to that term.
 - **Pending** Module selections use explicit entry points separate from term IDs.
 - **Pending** Keep template definitions and concrete specializations as distinct registry entries.

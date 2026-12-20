@@ -6,8 +6,9 @@ share the same identifiers as compilation passes.
 
 ```text
 Project                              Program
-  imports and sources                  modules
-  dialects and filetypes  -- load -->    types
+  imports and sources                  types
+  dialects and filetypes  -- load -->  modules
+                                         type IDs
   technology settings     <-- save --    terms
                                            declaration
                                            local symbol table

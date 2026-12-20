@@ -21,6 +21,7 @@ struct Type {
 		TYPE = 0,         // Regular data type (has data members and methods)
 	};
 
+	int mod = -1;            // Owning module after registration
 	int kind;                // Kind of type
 	string name;             // Name of the type
 	vector<Instance> members; // Data members of the type (empty for interfaces)

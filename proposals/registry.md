@@ -9,9 +9,9 @@ vector. Arithmetic expects an integer from `TypeSet::resolveTerm` that it
 can later pass to `termInputs`, `termOutputs` and the execution interface.
 A module-relative index can identify unrelated terms in different modules.
 
-Move types first, then terms. Each registry owns the definitions and
-each module lists its IDs in declaration order. Keep the owning module
-on each definition so qualified names can be recovered directly.
+Follow the [type registry](../docs/program.md#keep-track-of-identity)
+for terms. Store term definitions in Program, list their IDs in each
+module in declaration order and keep the owning module on each term.
 Use Program's creation and lookup functions throughout the migration.
 Audit callers that index module vectors directly.
 

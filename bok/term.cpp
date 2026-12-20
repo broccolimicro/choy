@@ -30,7 +30,7 @@ Term::Term(Decl decl) {
 	this->decl = decl;
 }
 
-Term::Term(string name, vector<Instance> args, TypeId ret, TypeId recv) {
+Term::Term(string name, vector<Instance> args, int ret, int recv) {
 	decl = Decl(name, args, ret, recv);  // Initialize the declaration
 }
 

@@ -4,51 +4,10 @@
 
 namespace bok {
 
-TypeId::TypeId() {
-	mod = -1;
-	index = -1;
-}
-
-TypeId::TypeId(int mod, int index) {
-	this->mod = mod;
-	this->index = index;
-}
-
-TypeId::~TypeId() {
-}
-
-bool TypeId::defined() const {
-	return mod >= 0 and index >= 0;
-}
-
-bool operator==(TypeId t0, TypeId t1) {
-	return t0.index == t1.index and (t0.index < 0 or t0.mod == t1.mod);
-}
-
-bool operator!=(TypeId t0, TypeId t1) {
-	return t0.index != t1.index or (t0.index >= 0 and t1.index >= 0 and t0.mod != t1.mod);
-}
-
-bool operator<(TypeId t0, TypeId t1) {
-	return t0.mod < t1.mod or (t0.mod == t1.mod and t0.index < t1.index);
-}
-
-bool operator>(TypeId t0, TypeId t1) {
-	return t0.mod > t1.mod or (t0.mod == t1.mod and t0.index > t1.index);
-}
-
-bool operator<=(TypeId t0, TypeId t1) {
-	return t0.mod < t1.mod or (t0.mod == t1.mod and t0.index <= t1.index);
-}
-
-bool operator>=(TypeId t0, TypeId t1) {
-	return t0.mod > t1.mod or (t0.mod == t1.mod and t0.index >= t1.index);
-}
-
 Instance::Instance() {
 }
 
-Instance::Instance(TypeId type, string name, vector<int> size) {
+Instance::Instance(int type, string name, vector<int> size) {
 	this->type = type;
 	this->name = name;
 	this->size = size;
@@ -58,7 +17,7 @@ Instance::~Instance() {
 }
 
 void Instance::print() const {
-	printf("instance (%d,%d) %s {", type.mod, type.index, name.c_str());
+	printf("instance %d %s {", type, name.c_str());
 	for (int i = 0; i < (int)size.size(); i++) {
 		printf("%d ", size[i]);
 	}
@@ -133,7 +92,7 @@ Decl::Decl() {
 	this->argsHash = 0;
 }
 
-Decl::Decl(string name, vector<Instance> args, TypeId ret, TypeId recv) {
+Decl::Decl(string name, vector<Instance> args, int ret, int recv) {
 	this->name = name;
 	this->args = args;
 	this->ret = ret;
@@ -147,11 +106,11 @@ Decl::~Decl() {
 }
 
 void Decl::print() const {
-	printf("decl (%d,%d) %s {\n", recv.mod, recv.index, name.c_str());
+	printf("decl %d %s {\n", recv, name.c_str());
 	for (int i = 0; i < (int)args.size(); i++) {
 		args[i].print();
 	}
-	printf("} (%d,%d) hash=%zu\n", ret.mod, ret.index, argsHash);
+	printf("} %d hash=%zu\n", ret, argsHash);
 }
 
 bool operator==(const Decl &d0, const Decl &d1) {

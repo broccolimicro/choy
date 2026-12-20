@@ -39,12 +39,12 @@ TEST(ProgramTest, TypeCreation) {
 	Type interfaceType = Type::interfaceOf("InterfaceType");
 
 	// Add types to the module
-	TypeId typeIdx1 = prog.createType(modIdx, regularType);
-	TypeId typeIdx2 = prog.createType(modIdx, interfaceType);
+	int typeIdx1 = prog.createType(modIdx, regularType);
+	int typeIdx2 = prog.createType(modIdx, interfaceType);
 
 	// Verify types were added correctly
-	EXPECT_EQ(typeIdx1, TypeId(modIdx, 0));
-	EXPECT_EQ(typeIdx2, TypeId(modIdx, 1));
+	EXPECT_EQ(typeIdx1, 0);
+	EXPECT_EQ(typeIdx2, 1);
 	EXPECT_EQ(prog.mods[modIdx].types.size(), 2u);
 	EXPECT_EQ(prog.typeAt(typeIdx1).name, "RegularType");
 	EXPECT_EQ(prog.typeAt(typeIdx2).name, "InterfaceType");
@@ -75,7 +75,8 @@ TEST(ProgramTest, GlobalTypes) {
 	bool foundUfixed = false;
 	bool foundBool = false;
 
-	for (const Type &type : globalMod.types) {
+	for (int id : globalMod.types) {
+		const Type &type = prog.typeAt(id);
 		if (type.name == "chan") foundChan = true;
 		if (type.name == "fixed") foundFixed = true;
 		if (type.name == "ufixed") foundUfixed = true;
@@ -93,24 +94,24 @@ TEST(ProgramTest, UnqualifiedTypeLookup) {
 	Program prog = createTestProgram();
 
 	// Look up types in Mod1
-	TypeId type1Id = prog.findType("", "Type1", 0);
-	TypeId type2Id = prog.findType("", "Type2", 0);
+	int type1Id = prog.findType("", "Type1", 0);
+	int type2Id = prog.findType("", "Type2", 0);
 
-	EXPECT_TRUE(type1Id.defined());
-	EXPECT_TRUE(type2Id.defined());
-	EXPECT_EQ(type1Id.mod, 0);
-	EXPECT_EQ(type1Id.index, 0);
-	EXPECT_EQ(type2Id.mod, 0);
-	EXPECT_EQ(type2Id.index, 1);
+	ASSERT_TRUE(prog.typeValid(type1Id));
+	ASSERT_TRUE(prog.typeValid(type2Id));
+	EXPECT_EQ(prog.typeAt(type1Id).mod, 0);
+	EXPECT_EQ(type1Id, 0);
+	EXPECT_EQ(prog.typeAt(type2Id).mod, 0);
+	EXPECT_EQ(type2Id, 1);
 
 	// Look up a type that doesn't exist in Mod1
-	TypeId nonExistentId = prog.findType("", "NonExistent", 0);
-	EXPECT_FALSE(nonExistentId.defined());
+	int nonExistentId = prog.findType("", "NonExistent", 0);
+	EXPECT_EQ(nonExistentId, -1);
 
 	// Look up a global type from Mod1
-	TypeId chanId = prog.findType("", "chan", 0);
-	EXPECT_TRUE(chanId.defined());
-	EXPECT_EQ(chanId.mod, prog.global);
+	int chanId = prog.findType("", "chan", 0);
+	ASSERT_TRUE(prog.typeValid(chanId));
+	EXPECT_EQ(prog.typeAt(chanId).mod, prog.global);
 }
 
 // Test type lookup with qualified names
@@ -118,31 +119,31 @@ TEST(ProgramTest, QualifiedTypeLookup) {
 	Program prog = createTestProgram();
 
 	// Look up Mod1.Type1 from anywhere
-	TypeId type1Id = prog.findType("Mod1", "Type1");
-	EXPECT_TRUE(type1Id.defined());
-	EXPECT_EQ(type1Id.mod, 0);
+	int type1Id = prog.findType("Mod1", "Type1");
+	ASSERT_TRUE(prog.typeValid(type1Id));
+	EXPECT_EQ(prog.typeAt(type1Id).mod, 0);
 
 	// Look up Mod2.Type3 from anywhere
-	TypeId type3Id = prog.findType("Mod2", "Type3");
-	EXPECT_TRUE(type3Id.defined());
-	EXPECT_EQ(type3Id.mod, 1);
+	int type3Id = prog.findType("Mod2", "Type3");
+	ASSERT_TRUE(prog.typeValid(type3Id));
+	EXPECT_EQ(prog.typeAt(type3Id).mod, 1);
 
 	// Look up a non-existent qualified name
-	TypeId nonExistentId = prog.findType("Mod1", "NonExistent");
-	EXPECT_FALSE(nonExistentId.defined());
+	int nonExistentId = prog.findType("Mod1", "NonExistent");
+	EXPECT_EQ(nonExistentId, -1);
 
 	// Look up a non-existent module
-	TypeId badModuleId = prog.findType("NonExistentMod", "Type1");
-	EXPECT_FALSE(badModuleId.defined());
+	int badModuleId = prog.findType("NonExistentMod", "Type1");
+	EXPECT_EQ(badModuleId, -1);
 }
 
-// Test type access via TypeId
+// Test type access by ID
 TEST(ProgramTest, TypeAccess) {
 	Program prog = createTestProgram();
 
 	// Look up a type
-	TypeId typeId = prog.findType("", "Type1", 0);
-	ASSERT_TRUE(typeId.defined());
+	int typeId = prog.findType("", "Type1", 0);
+	ASSERT_TRUE(prog.typeValid(typeId));
 
 	// Access the type 
 	const Type &constType = prog.typeAt(typeId);
@@ -153,7 +154,7 @@ TEST(ProgramTest, TypeAccess) {
 	mutableType.name = "ModifiedType";
 
 	// Verify the modification
-	EXPECT_EQ(prog.mods[typeId.mod].types[typeId.index].name, "ModifiedType");
+	EXPECT_EQ(prog.types[typeId].name, "ModifiedType");
 }
 
 TEST(ProgramTest, ModuleLookupStaysLocal) {
@@ -161,9 +162,9 @@ TEST(ProgramTest, ModuleLookupStaysLocal) {
 	loadGlobalTypes(prog);
 	int a = prog.getModule("a");
 	int b = prog.getModule("b");
-	EXPECT_FALSE(prog.findType(a, "wire").defined());
-	TypeId x = prog.createType(a, Type::typeOf("Word"));
-	TypeId y = prog.createType(b, Type::typeOf("Word"));
+	EXPECT_EQ(prog.findType(a, "wire"), -1);
+	int x = prog.createType(a, Type::typeOf("Word"));
+	int y = prog.createType(b, Type::typeOf("Word"));
 	EXPECT_NE(x, y);
 	EXPECT_EQ(prog.findType(a, "Word"), x);
 	EXPECT_EQ(prog.findType(b, "Word"), y);
@@ -196,4 +197,61 @@ TEST(ProgramTest, GetTermCompletesExistingDeclaration) {
 	EXPECT_TRUE(prog.termAt(id).decl.qualified);
 	EXPECT_TRUE(prog.termAt(id).decl.hashed);
 	EXPECT_EQ(prog.findTerms(mod, complete), vector<TermId>{id});
+}
+
+TEST(ProgramTest, TypeIdsSurviveInterleavedRegistration) {
+	Program prog;
+	int a = prog.getModule("a");
+	int b = prog.getModule("b");
+	int x = prog.createType(a, Type::typeOf("Word"));
+	int y = prog.createType(b, Type::typeOf("Word"));
+	int pair = prog.createType(a, Type::typeOf("Pair", {
+		Instance(x, "first"), Instance(y, "second")
+	}));
+	Decl method("combine", {Instance(y, "other")}, pair, x);
+	TermId term = prog.createTerm(a, method);
+
+	size_t capacity = prog.types.elems.capacity();
+	for (size_t i = 0; i <= capacity; i++) {
+		prog.createType(b, Type::typeOf("Extra" + std::to_string(i)));
+	}
+
+	EXPECT_EQ(prog.mods[a].types, (vector<int>{x, pair}));
+	EXPECT_EQ(prog.mods[b].types.front(), y);
+	EXPECT_EQ(prog.findType("a", "Word"), x);
+	EXPECT_EQ(prog.findType("b", "Word"), y);
+	EXPECT_EQ(prog.getTypename(x).mod, "a");
+	EXPECT_EQ(prog.getTypename(y).mod, "b");
+	const Type &stored = prog.typeAt(pair);
+	ASSERT_EQ(stored.members.size(), 2u);
+	EXPECT_EQ(stored.members[0].type, x);
+	EXPECT_EQ(stored.members[1].type, y);
+	EXPECT_EQ(prog.termAt(term).decl.ret, pair);
+	EXPECT_EQ(prog.findTerms(a, method), vector<TermId>{term});
+	Prototype proto = prog.getPrototype(term);
+	EXPECT_EQ(proto.recv, "Word");
+	EXPECT_EQ(prog.findDecl(proto), method);
+}
+
+TEST(ProgramTest, QualifiedFreeTermsHaveNoReceiver) {
+	Program prog;
+	int a = prog.getModule("a");
+	int b = prog.getModule("b");
+	EXPECT_EQ(Instance().type, -1);
+	EXPECT_EQ(Decl().ret, -1);
+	EXPECT_FALSE(prog.typeValid(-1));
+	EXPECT_FALSE(prog.typeValid(0));
+	EXPECT_EQ(prog.findType(a, "missing"), -1);
+	EXPECT_EQ(prog.findType(b, "missing"), -1);
+
+	Prototype fa("a.f()");
+	Prototype fb("b.f()");
+	EXPECT_EQ(prog.findDecl(fa).recv, -1);
+	EXPECT_EQ(prog.findDecl(fb).recv, -1);
+	TermId first = prog.getTerm(fa);
+	TermId second = prog.getTerm(fb);
+	EXPECT_EQ(first.mod, a);
+	EXPECT_EQ(second.mod, b);
+	EXPECT_EQ(prog.findTerms(fa), vector<TermId>{first});
+	EXPECT_EQ(prog.findTerms(fb), vector<TermId>{second});
 }

@@ -66,9 +66,6 @@ Lookup and identity
     Audit callers for failure handling. Retain missing-declaration
     creation and unique completion of incomplete declarations.
 
-[ ] B17  Investigate module-only TypeId semantics with ordered containers.
-    Compare equality, ordering and receiver matching before choosing a fix.
-
 Variant integrity and project I/O
 ---------------------------------
 
@@ -105,7 +102,7 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
         Preserve module-local storage and lookup precedence. Verify namespace
         isolation, overload order and completion of partial declarations.
 
-    [ ] 2. Move types into Program's append-only index_vector<Type>.
+    [x] 2. Move types into Program's append-only index_vector<Type>.
         Replace TypeId with int (-1 for absence). Store the owning module
         on Type and ordered IDs in Module. Keep module qualification separate
         from an absent receiver in findDecl. Check same-named types in two

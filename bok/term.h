@@ -62,7 +62,7 @@ struct Term {
 
 	Term();
 	Term(Decl decl);
-	Term(string name, vector<Instance> args, TypeId ret=TypeId(), TypeId recv=TypeId());
+	Term(string name, vector<Instance> args, int ret=-1, int recv=-1);
 	~Term();
 
 	int createVariant(Variant var);

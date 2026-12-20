@@ -8,36 +8,14 @@ using std::string;
 
 namespace bok {
 
-// TypeId is a reference to a specific type within a specific module
-// Used to uniquely identify a type across the entire program
-struct TypeId {
-	TypeId();
-	TypeId(int mod, int index);
-	~TypeId();
-
-	int mod;    // Index of the module containing the type
-	int index;  // Index of the type within the module
-
-	// Checks if this TypeId references a valid type
-	bool defined() const;
-};
-
-// Comparison operators for TypeId
-bool operator==(TypeId t0, TypeId t1);
-bool operator!=(TypeId t0, TypeId t1);
-bool operator<(TypeId t0, TypeId t1);
-bool operator>(TypeId t0, TypeId t1);
-bool operator<=(TypeId t0, TypeId t1);
-bool operator>=(TypeId t0, TypeId t1);
-
 // Instance represents a variable declaration
 // This includes the type information and name, but not the value
 struct Instance {
 	Instance();
-	Instance(TypeId type, string name, vector<int> size=vector<int>());
+	Instance(int type, string name, vector<int> size=vector<int>());
 	~Instance();
 	
-	TypeId type;      // Type of the instance
+	int type = -1;    // Type of the instance
 	string name;      // Name of the instance
 	vector<int> size; // Array dimensions, if any
 
@@ -80,13 +58,13 @@ bool operator>=(TermId t0, TermId t1);
 // Used for declaring functions, methods, and processes
 struct Decl {
 	Decl();
-	Decl(string name, vector<Instance> args, TypeId ret=TypeId(), TypeId recv=TypeId());
+	Decl(string name, vector<Instance> args, int ret=-1, int recv=-1);
 	~Decl();
 
-	TypeId recv;           // Receiver type for methods (similar to 'this' in C++)
+	int recv = -1;         // Receiver type for methods (similar to 'this' in C++)
 	string name;           // Name of the function/method/process
 	vector<Instance> args; // Arguments to the function/method/process
-	TypeId ret;            // Return type, or invalid TypeId if none
+	int ret = -1;          // Return type, or -1 if none
 
 	bool qualified;
 	bool hashed;

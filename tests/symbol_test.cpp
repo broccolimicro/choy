@@ -6,7 +6,7 @@ using namespace bok;
 // Helper function to set up a basic scope
 Scope createTestScope() {
 	Scope scope;
-	TypeId typeId(1, 2);
+	int typeId = 2;
 
 	// Add some variables to the scope
 	scope.tbl.push_back(Instance(typeId, "var1"));
@@ -72,7 +72,7 @@ TEST(SymbolTableTest, ScopeOperations) {
 // Test variable definition and lookup
 TEST(SymbolTableTest, VariableDefinition) {
 	SymbolTable symTable;
-	TypeId typeId(1, 2);
+	int typeId = 2;
 
 	// Define variables in the initial scope
 	EXPECT_TRUE(symTable.define(Instance(typeId, "globalVar")));
@@ -96,29 +96,28 @@ TEST(SymbolTableTest, VariableDefinition) {
 
 	// Non-existent variable should return an empty instance
 	Instance nonExistent = symTable.find("nonexistent");
-	EXPECT_FALSE(nonExistent.type.defined());
+	EXPECT_EQ(nonExistent.type, -1);
 
 	// Return to global scope
 	symTable.popScope();
 
 	// Local variable should no longer be accessible
 	nonExistent = symTable.find("localVar");
-	EXPECT_FALSE(nonExistent.type.defined());
+	EXPECT_EQ(nonExistent.type, -1);
 }
 
 // Test variable shadowing
 TEST(SymbolTableTest, VariableShadowing) {
 	SymbolTable symTable;
-	TypeId typeId1(1, 2);
-	TypeId typeId2(3, 4);
+	int typeId1 = 2;
+	int typeId2 = 4;
 
 	// Define a variable in the global scope
 	symTable.define(Instance(typeId1, "var"));
 
 	// The variable should have typeId1
 	Instance var = symTable.find("var");
-	EXPECT_EQ(var.type.mod, 1);
-	EXPECT_EQ(var.type.index, 2);
+	EXPECT_EQ(var.type, 2);
 
 	// Create a new scope
 	symTable.pushScope();
@@ -128,14 +127,12 @@ TEST(SymbolTableTest, VariableShadowing) {
 
 	// The variable should now have typeId2 (shadowing the global one)
 	var = symTable.find("var");
-	EXPECT_EQ(var.type.mod, 3);
-	EXPECT_EQ(var.type.index, 4);
+	EXPECT_EQ(var.type, 4);
 
 	// Return to global scope
 	symTable.popScope();
 
 	// The variable should have typeId1 again
 	var = symTable.find("var");
-	EXPECT_EQ(var.type.mod, 1);
-	EXPECT_EQ(var.type.index, 2);
+	EXPECT_EQ(var.type, 2);
 } 

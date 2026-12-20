@@ -6,7 +6,7 @@ Module to Program. Pass the module index first. These overloads search
 only that module. Use a valid module index.
 
     Before    int i = prog.mods[m].createType(type);
-    After     TypeId id = prog.createType(m, type);
+    After     int id = prog.createType(m, type);
 
     Before    int i = prog.mods[m].getTerm(decl);
     After     TermId id = prog.getTerm(m, decl);
@@ -20,4 +20,19 @@ In both wire lookups in bin/ckt/src/format/spice.cpp, replace
 
 with
 
-    bok::TypeId wireType = prgm.findType(prgm.global, "wire");
+    int wireType = prgm.findType(prgm.global, "wire");
+
+Program-wide type IDs
+=====================
+
+Replace TypeId with int and use -1 for missing types, receivers and
+returns. Replace id.defined() with id >= 0 or prog.typeValid(id) to
+check membership. typeAt(id).mod gives the owning module. modAt(int)
+and modValid(int) take module indices. Do not pass a type ID to either.
+
+    Before    const Type &t = prog.mods[m].types[i];
+    After     const Type &t = prog.typeAt(prog.mods[m].types[i]);
+
+Keep IDs across registration and reacquire references after growth.
+Use prog.print(prog.mods[m]) in place of prog.mods[m].print().
+TermId and variant selection are unchanged.

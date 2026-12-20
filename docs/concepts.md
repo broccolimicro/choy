@@ -60,7 +60,7 @@ A name passes through several forms during a build.
 | --- | --- |
 | `Typename` or `Prototype` | What did the source or user request? |
 | `Instance` or `Decl` | Which types and dimensions does the declaration use? |
-| `TypeId` or `TermId` | Where is the object in this program? |
+| Integer type ID or `TermId` | Where is the object in this program? |
 | Mangled name | How can a later run identify an exported definition? |
 
 Two overloads may share a name. Two variants may share a dialect.

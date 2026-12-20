@@ -9,17 +9,6 @@ Module::Module() {
 Module::~Module() {
 }
 
-void Module::print() const {
-	printf("module %s {\n", name.c_str());
-	for (int i = 0; i < (int)types.size(); i++) {
-		types[i].print();
-	}
-	for (int i = 0; i < (int)terms.size(); i++) {
-		terms[i].print();
-	}
-	printf("}\n");
-}
-
 Program::Program() {
 	global = -1;
 }
@@ -51,20 +40,20 @@ int Program::getModule(string name) {
 	return result;
 }
 
-TypeId Program::createType(int mod, Type type) {
-	auto &types = mods[mod].types;
-	types.push_back(type);
-	return TypeId(mod, (int)types.size()-1);
+int Program::createType(int mod, Type type) {
+	type.mod = mod;
+	int id = (int)types.emplace(type);
+	mods[mod].types.push_back(id);
+	return id;
 }
 
-TypeId Program::findType(int mod, const string &name) const {
-	const auto &types = mods[mod].types;
-	for (int i = 0; i < (int)types.size(); i++) {
-		if (types[i].name == name) {
-			return TypeId(mod, i);
+int Program::findType(int mod, const string &name) const {
+	for (int id : mods[mod].types) {
+		if (types[id].name == name) {
+			return id;
 		}
 	}
-	return TypeId(mod, -1);
+	return -1;
 }
 
 vector<TermId> Program::findTerms(int mod, const Decl &decl) const {
@@ -78,21 +67,21 @@ vector<TermId> Program::findTerms(int mod, const Decl &decl) const {
 	return result;
 }
 
-TypeId Program::findType(string mod, string name, int index) const {
+int Program::findType(string mod, string name, int index) const {
 	if (name.empty()) {
-		return TypeId(index, -1);
+		return -1;
 	}
 
 	if (mod.empty()) {
 		// For unqualified names, we have a type lookup priority:
 		// 1. First check the global module (for built-in types)
 		// 2. Then check the current module (specified by 'index')
-		TypeId result;
+		int result = -1;
 		if (global >= 0) {
 			result = findType(global, name);
 		}
 
-		if (not result.defined() and index >= 0) {
+		if (result < 0 and index >= 0) {
 			result = findType(index, name);
 		}
 
@@ -105,7 +94,7 @@ TypeId Program::findType(string mod, string name, int index) const {
 	if (index >= 0) {
 		return findType(index, name);
 	}
-	return TypeId();
+	return -1;
 }
 
 Instance Program::findInstance(Typename type, string name, int index) const {
@@ -125,8 +114,6 @@ Decl Program::findDecl(Prototype proto, int index) const {
 	result.name = proto.name;
 	if (not proto.recv.empty()) {
 		result.recv = findType(proto.mod, proto.recv, index);
-	} else if (not proto.mod.empty()) {
-		result.recv.mod = index;
 	}
 	result.argsHash = proto.argsHash;
 	result.qualified = proto.qualified;
@@ -180,10 +167,10 @@ TermId Program::getTerm(Prototype proto, int index) {
 	return getTerm(index, findDecl(proto, index));
 }
 
-Typename Program::getTypename(TypeId idx, std::vector<int> size) const {
+Typename Program::getTypename(int idx, std::vector<int> size) const {
 	Typename result;
 	if (typeValid(idx)) {
-		result.mod = modAt(idx).name;
+		result.mod = mods[typeAt(idx).mod].name;
 		result.name = typeAt(idx).name;
 	}
 	result.size = size;
@@ -242,16 +229,16 @@ TermId Program::end() const {
 	return TermId();
 }
 
-bool Program::modValid(TypeId idx) const {
-	return idx.mod >= 0 and idx.mod < (int)mods.size();
+bool Program::modValid(int mod) const {
+	return mod >= 0 and mod < (int)mods.size();
 }
 
-bool Program::typeValid(TypeId idx) const {
-	return modValid(idx) and idx.index >= 0 and idx.index < (int)mods[idx.mod].types.size();
+bool Program::typeValid(int idx) const {
+	return types.is_valid(idx);
 }
 
 bool Program::modValid(TermId idx) const {
-	return idx.mod >= 0 and idx.mod < (int)mods.size();
+	return modValid(idx.mod);
 }
 
 bool Program::termValid(TermId idx) const {
@@ -262,20 +249,20 @@ bool Program::varValid(TermId idx) const {
 	return termValid(idx) and idx.var >= 0 and idx.var < (int)mods[idx.mod].terms[idx.index].variants.size();
 }
 
-const Module &Program::modAt(TypeId idx) const {
-	return mods[idx.mod];
+const Module &Program::modAt(int mod) const {
+	return mods[mod];
 }
 
-const Type &Program::typeAt(TypeId idx) const {
-	return mods[idx.mod].types[idx.index];
+const Type &Program::typeAt(int idx) const {
+	return types[idx];
 }
 
-Module &Program::modAt(TypeId idx) {
-	return mods[idx.mod];
+Module &Program::modAt(int mod) {
+	return mods[mod];
 }
 
-Type &Program::typeAt(TypeId idx) {
-	return mods[idx.mod].types[idx.index];
+Type &Program::typeAt(int idx) {
+	return types[idx];
 }
 
 const Module &Program::modAt(TermId idx) const {
@@ -348,7 +335,7 @@ void Program::print(TermId id) const {
 	printf("%s", result.c_str());
 }
 
-void Program::print(TypeId id) const {
+void Program::print(int id) const {
 	std::string result = "void";
 	if (typeValid(id)) {
 		result = typeAt(id).name;
@@ -428,7 +415,7 @@ void Program::print(const Term &term) const {
 void Program::print(const Module &mod) const {
 	printf("module %s {\n", mod.name.c_str());
 	for (int i = 0; i < (int)mod.types.size(); i++) {
-		print(mod.types[i]);
+		print(typeAt(mod.types[i]));
 	}
 	for (int i = 0; i < (int)mod.terms.size(); i++) {
 		print(mod.terms[i]);

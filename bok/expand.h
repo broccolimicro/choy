@@ -27,13 +27,13 @@ struct VariableExpander {
 	const Program &prgm;  // Reference to the program containing types
 
 	vector<StackElem> stack;  // Stack for depth-first traversal of nested types
-	set<TypeId> registry;     // Set of already registered types to avoid cycles
+	set<int> registry;     // Set of already registered types to avoid cycles
 
 	// Registers a type to avoid expanding it (prevents infinite recursion for cyclic types)
-	void registerType(TypeId type);
+	void registerType(int type);
 	
 	// Registers multiple types to avoid expanding them
-	void registerTypes(vector<TypeId> types);
+	void registerTypes(vector<int> types);
 
 	// Implements the depth-first search algorithm to find the next instance to expand
 	void search();

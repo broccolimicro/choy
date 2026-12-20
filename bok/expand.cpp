@@ -10,12 +10,12 @@ VariableExpander::~VariableExpander() {
 	// No specific cleanup needed
 }
 
-void VariableExpander::registerType(TypeId type) {
+void VariableExpander::registerType(int type) {
 	// Add a type to the registry to avoid expanding it
 	registry.insert(type);
 }
 
-void VariableExpander::registerTypes(vector<TypeId> types) {
+void VariableExpander::registerTypes(vector<int> types) {
 	// Add multiple types to the registry
 	registry.insert(types.begin(), types.end());
 }
@@ -24,7 +24,7 @@ void VariableExpander::search() {
 	// This is a depth-first traversal of the type hierarchy
 	// that stops when it encounters a registered type
 	while (not done()) {
-		TypeId type = stack.back().name.type;
+		int type = stack.back().name.type;
 		if (stack.back().index < 0) {
 			// First visit to this type - check if it's already registered
 			if (registry.find(type) != registry.end()) {

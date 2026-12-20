@@ -49,11 +49,11 @@ int main() {
         bok::Instance(wire, "request"),
         bok::Instance(wire, "acknowledge")
     });
-    int index = program.mods[module].createType(channel);
+    int id = program.createType(module, channel);
 
     bok::VariableExpander members(program);
     members.registerType(wire);
-    members.start(bok::Instance(bok::TypeId(module, index), "bus"));
+    members.start(bok::Instance(id, "bus"));
     while (!members.done()) {
         std::cout << members.next().name << '\n';
     }

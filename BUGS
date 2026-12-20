@@ -125,12 +125,6 @@ B16  Default Type leaves kind uninitialized
 Open investigations
 ===================
 
-B17  Undefined TypeId values compare equal but sort differently
-     Source review of bok/instance.cpp. For (0,-1) and (1,-1), equality
-     ignores the module while less-than orders by module. Determine if
-     module-only placeholders need distinct keys before changing either
-     comparison. No downstream failure established.
-
 B18  Same-dialect siblings can target the same output path
      Source review of Project::save and Program::getPrototype. Two
      generated leaves of one term using the same term-level writer

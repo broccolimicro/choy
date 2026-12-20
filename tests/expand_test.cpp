@@ -13,13 +13,13 @@ Program createNestedTypesProgram() {
 
 	// Create a leaf type (no members)
 	Type leafType = Type::typeOf("Leaf");
-	TypeId leafIdx = prog.createType(modIdx, leafType);
+	int leafIdx = prog.createType(modIdx, leafType);
 
 	// Create a branch type with leaf members
 	Type branchType = Type::typeOf("Branch");
 	branchType.members.push_back(Instance(leafIdx, "leaf1"));
 	branchType.members.push_back(Instance(leafIdx, "leaf2"));
-	TypeId branchIdx = prog.createType(modIdx, branchType);
+	int branchIdx = prog.createType(modIdx, branchType);
 
 	// Create a root type with branch and leaf members
 	Type rootType = Type::typeOf("Root");
@@ -36,11 +36,11 @@ TEST(ExpandTest, Leaves) {
 	Program prog = createNestedTypesProgram();
 	VariableExpander expander(prog);
 		
-	TypeId leafIdx = prog.findType("", "Leaf", 0);
+	int leafIdx = prog.findType("", "Leaf", 0);
 	expander.registerType(leafIdx);
 
 	// Create an instance of the Root type
-	TypeId rootTypeId = prog.findType("", "Root", 0);
+	int rootTypeId = prog.findType("", "Root", 0);
 	Instance rootInst(rootTypeId, "rootVar");
 
 	// Start the expansion from the root instance
@@ -66,11 +66,11 @@ TEST(ExpandTest, Branches) {
 	Program prog = createNestedTypesProgram();
 	VariableExpander expander(prog);
 		
-	TypeId leafIdx = prog.findType("", "Branch", 0);
+	int leafIdx = prog.findType("", "Branch", 0);
 	expander.registerType(leafIdx);
 
 	// Create an instance of the Root type
-	TypeId rootTypeId = prog.findType("", "Root", 0);
+	int rootTypeId = prog.findType("", "Root", 0);
 	Instance rootInst(rootTypeId, "rootVar");
 
 	// Start the expansion from the root instance
@@ -93,11 +93,11 @@ TEST(ExpandTest, Root) {
 	Program prog = createNestedTypesProgram();
 	VariableExpander expander(prog);
 		
-	TypeId leafIdx = prog.findType("", "Root", 0);
+	int leafIdx = prog.findType("", "Root", 0);
 	expander.registerType(leafIdx);
 
 	// Create an instance of the Root type
-	TypeId rootTypeId = prog.findType("", "Root", 0);
+	int rootTypeId = prog.findType("", "Root", 0);
 	Instance rootInst(rootTypeId, "rootVar");
 
 	// Start the expansion from the root instance
@@ -120,7 +120,7 @@ TEST(ExpandTest, Invalid) {
 	VariableExpander expander(prog);
 		
 	// Create an instance of the Root type
-	TypeId rootTypeId = prog.findType("", "Root", 0);
+	int rootTypeId = prog.findType("", "Root", 0);
 	Instance rootInst(rootTypeId, "rootVar");
 
 	// Start the expansion from the root instance
@@ -134,4 +134,20 @@ TEST(ExpandTest, Invalid) {
 	}
    
 	EXPECT_EQ(expandedNames.size(), 0u);
+}
+
+TEST(ExpandTest, DistinguishesTypesAtSameLocalPosition) {
+	Program prog;
+	int a = prog.getModule("a");
+	int b = prog.getModule("b");
+	int leaf = prog.createType(a, Type::typeOf("Node"));
+	int root = prog.createType(b, Type::typeOf("Node", {Instance(leaf, "child")}));
+	VariableExpander members(prog);
+	members.registerType(leaf);
+	members.start(Instance(root, "root"));
+	ASSERT_FALSE(members.done());
+	Instance child = members.next();
+	EXPECT_EQ(child.name, "root.child");
+	EXPECT_EQ(child.type, leaf);
+	EXPECT_TRUE(members.done());
 }
