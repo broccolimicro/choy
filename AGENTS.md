@@ -14,6 +14,20 @@ verifiable change and explain how to check it.
 Use C++20 and tabs. Pair headers and implementations by basename in
 `bok/` and include the matching header first. Tests may share headers.
 
+## Resuming work
+
+Confirm the Git root is `lib/bok`. The enclosing Bok checkout and sibling
+libraries have separate histories. Check the branch, latest commit and
+both staged and unstaged changes. The maintainer may have committed the
+previous step between messages.
+
+Recover the last agreed scope from the conversation, then check the
+matching [TODO](TODO) and [BUGS](BUGS) IDs against current sources.
+A manual reproduction in BUGS may still need a permanent regression test.
+Use `bok/` and `tests/` for active sources. Treat `tmp/` as scratch and
+`bok/thoughts.md` as historical design notes. For a broader review, follow
+the recovery guidance in `../../REPOSITORY-RECIPE.md`.
+
 ## Readability and reuse
 
 Trace the closest existing implementation and a real caller before
