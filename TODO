@@ -97,16 +97,47 @@ Architecture work
 Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
 ---------------------------------------------------------------------
 
-[ ] T02  Flatten type storage and replace TypeId with an integer.
-    Separate variant and module selection before flattening term storage.
-    Replace TermId with an integer and audit traversal, passes and I/O.
-    Preserve namespaces, module iteration and IDs across insertion.
-    Check two modules with identical local indices before migrating callers.
+[ ] T02  Flatten Program storage in independently reviewable steps.
+    Follow docs/decisions.md sections 8 and 9 and proposals/registry.md.
+    Keep lookup bug fixes separate. Record caller changes in MIGRATION.
 
-[ ] T14  Implement arithmetic TypeSet directly on the registry after T02.
-    Test stable template specializations, overload selection, receivers,
-    member lookup, constant eligibility and ordered tuple outputs.
-    Compare numeric family IDs and encoding storage options in questions 8.
+    [x] 1. Centralize declaration creation and lookup in Program (57fdb45).
+        Preserve module-local storage and lookup precedence. Verify namespace
+        isolation, overload order and completion of partial declarations.
+
+    [ ] 2. Move types into Program's append-only index_vector<Type>.
+        Replace TypeId with int (-1 for absence). Store the owning module
+        on Type and ordered IDs in Module. Keep module qualification separate
+        from an absent receiver in findDecl. Check same-named types in two
+        modules, built-ins, expansion and ID stability after registry growth.
+
+    [ ] 3. Separate variant and module selection from term identity.
+        Introduce VariantId for a term and its local variant index. Give
+        module selections explicit entry points. Check parent, child and
+        implementation links across terms with identical variant indices.
+
+    [ ] 4. Move terms into Program's append-only index_vector<Term>.
+        Replace TermId with int (-1 for absence). Store the owning module
+        on Term and ordered IDs in Module. Reacquire references after growth.
+        Verify overloads and same-named terms in different modules still
+        select the original bodies and variants after insertion.
+
+    [ ] 5. Simplify traversal and remove redundant accessors.
+        Interleave registrations across modules, including an empty module.
+        Check that global traversal visits every declaration once and each
+        module retains its own declaration order.
+
+    [ ] 6. Audit project and pass interfaces and their bin/ckt callers.
+        Verify loading, saving, linking and pass selection target the intended
+        program, module, term or variant. Check exported names and paths.
+        Document outstanding downstream migrations with examples.
+
+[ ] T14  7. Implement arithmetic TypeSet directly on Program after T02.
+    Use ../arithmetic/arithmetic/type.h as the interface contract. Resolve
+    module context, numeric family IDs and encoding storage (questions 8).
+    Check stable template specializations, overloads, receivers, membership,
+    constant eligibility and ordered inputs and outputs, including tuples.
+    Verify arithmetic can reuse the returned IDs directly after registry growth.
 
 [ ] T03  Expose the dialect's array capability. After B01, preserve arrays
     for capable consumers and expand nested dimensions for wire consumers.
