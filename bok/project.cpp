@@ -274,7 +274,7 @@ bool Project::load(Program &prgm) {
 
 	std::set<fs::path> buildImports;
 	while (not sources.empty()) {
-		std::vector<bok::TermId> loaded;
+		std::vector<int> loaded;
 		if (sources.back().filetype->load != nullptr) {
 			loaded = sources.back().filetype->load(*this, prgm, sources.back());
 		}
@@ -284,7 +284,7 @@ bool Project::load(Program &prgm) {
 			Prototype proto = prgm.getPrototype(i);
 			std::string mangle = proto.mangle(false);
 
-			fs::path modPath = rootDir / BUILD / rootpathFromModule(prgm.mods[i.mod].name);
+			fs::path modPath = rootDir / BUILD / rootpathFromModule(proto.mod);
 			fs::path projPath = rootDir / BUILD / rootpathFromModule(modName);
 			for (const auto &ext : filetypes) {
 				if (ext.second.load == nullptr) {
@@ -342,6 +342,7 @@ bool Project::saveVariant(Program &prgm, VariantId id) {
 		return false;
 	}
 
+	int mod = prgm.termAt(id.term).mod;
 	if (filetype->level == Filetype::PROJECT) {
 		fs::path emitDir = rootDir / BUILD / rootpathFromModule(modName);
 		std::filesystem::create_directories(emitDir.string());
@@ -349,14 +350,14 @@ bool Project::saveVariant(Program &prgm, VariantId id) {
 		string filename = "project." + filetype->ext;
 		filetype->write((emitDir / filename).string(), *this, *filetype, prgm, id);
 	} else if (filetype->level == Filetype::MODULE) {
-		fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.mods[id.term.mod].name);
+		fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.modAt(mod).name);
 		std::filesystem::create_directories(emitDir.string());
 
 		string filename = "module." + filetype->ext;
 		filetype->write((emitDir / filename).string(), *this, *filetype, prgm, id);
 
 	} else {
-		fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.mods[id.term.mod].name);
+		fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.modAt(mod).name);
 		std::filesystem::create_directories(emitDir.string());
 
 		string filename = prgm.getPrototype(id.term).mangle(false) + "." + filetype->ext;
@@ -365,7 +366,7 @@ bool Project::saveVariant(Program &prgm, VariantId id) {
 	return true;
 }
 
-bool Project::saveTerm(Program &prgm, TermId termId) {
+bool Project::saveTerm(Program &prgm, int termId) {
 	if (not prgm.termValid(termId)) {
 		return false;
 	}
@@ -410,8 +411,8 @@ bool Project::saveModule(Program &prgm, int mod) {
 		return false;
 	}
 	bool result = true;
-	for (int i = 0; i < (int)prgm.modAt(mod).terms.size(); i++) {
-		if (not saveTerm(prgm, TermId(mod, i))) {
+	for (int id : prgm.modAt(mod).terms) {
+		if (not saveTerm(prgm, id)) {
 			result = false;
 		}
 	}

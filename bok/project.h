@@ -32,7 +32,7 @@ struct Filetype {
 	// Project &proj, string path, string buffer, std::any data
 	typedef void (*Parser)(Project &, Source &, string);
 	// Project &proj, Program &prgm, string path, parse::syntax *syntax, std::any data
-	typedef vector<TermId> (*Loader)(Project &, Program &, const Source &);
+	typedef vector<int> (*Loader)(Project &, Program &, const Source &);
 	typedef void (*Writer)(fs::path, Project &, const Filetype &, const Program &, VariantId id);
 
 	string dialect;
@@ -144,7 +144,7 @@ struct Project : parse::registry {
 
 	bool save(Program &prgm);
 	bool saveModule(Program &prgm, int mod);
-	bool saveTerm(Program &prgm, TermId term);
+	bool saveTerm(Program &prgm, int term);
 	bool saveVariant(Program &prgm, VariantId id);
 
 	void setTech(string cmd);

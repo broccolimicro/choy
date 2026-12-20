@@ -17,7 +17,7 @@ namespace bok {
 // within the same namespace. It acts like a compilation unit.
 struct Module {
 	string name;  // Module name that serves as a namespace identifier
-	vector<Term> terms;  // Collection of function/process definitions in this module
+	vector<int> terms;  // Program term IDs in declaration order
 	vector<int> types;  // Program type IDs in declaration order
 	vector<pair<string, string> > aliases;  // Type aliases for this module
 	bool isTech;
@@ -31,6 +31,7 @@ struct Program {
 	Program();
 	~Program();
 
+	index_vector<Term> terms;  // Append through createTerm only
 	index_vector<Type> types;  // Append through createType only
 	vector<Module> mods;  // All modules in the program
 
@@ -45,10 +46,10 @@ struct Program {
 
 	// These operations use only the specified module, without global fallback.
 	int createType(int mod, Type type);
-	TermId createTerm(int mod, Term term);
+	int createTerm(int mod, Term term);
 	int findType(int mod, const string &name) const;
-	vector<TermId> findTerms(int mod, const Decl &decl) const;
-	TermId getTerm(int mod, Decl decl);
+	vector<int> findTerms(int mod, const Decl &decl) const;
+	int getTerm(int mod, Decl decl);
 
 	// Finds a type across all modules by its qualified name
 	// First searches in the global module, then in the module at 'index'
@@ -62,48 +63,39 @@ struct Program {
 	Decl findDecl(Prototype proto, int index=-1) const;
 
 	// Find all terms that match this prototype
-	vector<TermId> findTerms(std::string mod, Decl decl, int index=-1) const;
-	vector<TermId> findTerms(Prototype proto, int index=-1) const;
-	TermId getTerm(Prototype proto, int index=-1);
+	vector<int> findTerms(std::string mod, Decl decl, int index=-1) const;
+	vector<int> findTerms(Prototype proto, int index=-1) const;
+	int getTerm(Prototype proto, int index=-1);
 
 	Typename getTypename(int idx, std::vector<int> size=std::vector<int>()) const;
 	Typename getTypename(const Instance &inst) const;
 	Prototype getPrototype(const Decl &decl, std::string mod="") const;
-	Prototype getPrototype(TermId idx) const;
+	Prototype getPrototype(int idx) const;
 
-	TermId begin() const;
-	TermId next(TermId idx) const;
-	TermId end() const;
+	int begin() const;
+	int next(int idx) const;
+	int end() const;
 
 	bool modValid(int mod) const;
 	bool typeValid(int idx) const;
-	bool modValid(TermId idx) const;
-	bool termValid(TermId idx) const;
+	bool termValid(int idx) const;
 	bool varValid(VariantId idx) const;
 
-	// Returns a const reference to the type at the specified type ID
 	const Module &modAt(int mod) const;
 	const Type &typeAt(int idx) const;
-	
-	// Returns a mutable reference to the type at the specified type ID
+	const Term &termAt(int idx) const;
+	const Variant &varAt(VariantId idx) const;
+
 	Module &modAt(int mod);
 	Type &typeAt(int idx);
-
-	// Returns a const reference to the term at the specified TermId
-	const Module &modAt(TermId idx) const;
-	const Term &termAt(TermId idx) const;
-	const Variant &varAt(VariantId idx) const;
-	
-	// Returns a mutable reference to the term at the specified TermId
-	Module &modAt(TermId idx);
-	Term &termAt(TermId idx);
+	Term &termAt(int idx);
 	Variant &varAt(VariantId idx);
 
 	size_t getArgsHash(Decl decl) const;
 
 	// Prints the program contents for debugging
-	void print(TermId id) const;
-	void print(int id) const;
+	void printTerm(int id) const;
+	void printType(int id) const;
 	void print(const Decl &decl) const;
 	void print(const Instance &inst) const;
 	void print(const Type &type) const;

@@ -113,7 +113,7 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
         module selections explicit entry points. Check parent, child and
         implementation links across terms with identical variant indices.
 
-    [ ] 4. Move terms into Program's append-only index_vector<Term>.
+    [x] 4. Move terms into Program's append-only index_vector<Term>.
         Replace TermId with int (-1 for absence). Store the owning module
         on Term and ordered IDs in Module. Reacquire references after growth.
         Verify overloads and same-named terms in different modules still

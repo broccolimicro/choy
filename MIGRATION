@@ -9,9 +9,9 @@ only that module. Use a valid module index.
     After     int id = prog.createType(m, type);
 
     Before    int i = prog.mods[m].getTerm(decl);
-    After     TermId id = prog.getTerm(m, decl);
+    After     int id = prog.getTerm(m, decl);
 
-findTerms now returns vector<TermId> for a module lookup. Use typeAt(id)
+findTerms now returns vector<int> for a module lookup. Use typeAt(id)
 or termAt(id) directly. Remove wrappers that rebuild IDs from local indices.
 
 In both wire lookups in bin/ckt/src/format/spice.cpp, replace
@@ -36,15 +36,32 @@ and modValid(int) take module indices. Do not pass a type ID to either.
 Keep IDs across registration and reacquire references after growth.
 Use prog.print(prog.mods[m]) in place of prog.mods[m].print().
 
+Program-wide term IDs
+=====================
+
+Replace TermId with int, including vector<int> results from Filetype loaders.
+Initialize absent IDs to -1 explicitly. Value initialization with {} gives
+zero, which can select a real term. Use termValid(id) to check membership.
+
+    Before    const Term &term = prog.mods[m].terms[i];
+    After     const Term &term = prog.termAt(prog.modAt(m).terms[i]);
+
+    Before    const Module &owner = prog.modAt(id);
+    After     const Module &owner = prog.modAt(prog.termAt(id).mod);
+
+A term ID can silently select an unrelated module if passed to modAt(int).
+Use printTerm(id) or printType(id) instead of print(id). Index ProgramState
+by term ID directly. The intermediate ModuleState layer has been removed.
+
 Term and variant selection
 ==========================
 
-Keep TermId(m, t) for term lookup and iteration. Use VariantId for varAt,
+Use VariantId for varAt,
 varValid, file writers, dialect linkers, pass callbacks and rotation plans.
 Rotation::id now includes the local variant index in id.var.
 
     Before    TermId id(m, t, v);
-    After     VariantId id{TermId(m, t), v};
+    After     VariantId id{prog.modAt(m).terms[t], v};
 
 Use termAt(id.term) and getPrototype(id.term). In bin/ckt/src/format
 loaders such as loadSpice, keep returning term IDs. Store createVariant's

@@ -171,18 +171,18 @@ TEST(ProgramTest, ModuleLookupStaysLocal) {
 
 	Decl f("f", {Instance(x, "arg")});
 	EXPECT_TRUE(prog.findTerms(a, f).empty());
-	TermId first = prog.createTerm(a, f);
-	TermId other = prog.getTerm(b, f);
+	int first = prog.createTerm(a, f);
+	int other = prog.getTerm(b, f);
 	EXPECT_NE(first, other);
 	EXPECT_EQ(prog.getTerm(a, f), first);
 	EXPECT_TRUE(prog.termAt(first).decl.hashed);
-	EXPECT_EQ(prog.findTerms(b, f), vector<TermId>{other});
+	EXPECT_EQ(prog.findTerms(b, f), vector<int>{other});
 
-	TermId second = prog.getTerm(a, Decl("f", {Instance(y, "arg")}));
+	int second = prog.getTerm(a, Decl("f", {Instance(y, "arg")}));
 	Decl query;
 	query.name = "f";
 	query.qualified = false;
-	EXPECT_EQ(prog.findTerms(a, query), (vector<TermId>{first, second}));
+	EXPECT_EQ(prog.findTerms(a, query), (vector<int>{first, second}));
 }
 
 TEST(ProgramTest, GetTermCompletesExistingDeclaration) {
@@ -191,12 +191,12 @@ TEST(ProgramTest, GetTermCompletesExistingDeclaration) {
 	Decl partial;
 	partial.name = "f";
 	partial.qualified = false;
-	TermId id = prog.getTerm(mod, partial);
+	int id = prog.getTerm(mod, partial);
 	Decl complete("f", {});
 	EXPECT_EQ(prog.getTerm(mod, complete), id);
 	EXPECT_TRUE(prog.termAt(id).decl.qualified);
 	EXPECT_TRUE(prog.termAt(id).decl.hashed);
-	EXPECT_EQ(prog.findTerms(mod, complete), vector<TermId>{id});
+	EXPECT_EQ(prog.findTerms(mod, complete), vector<int>{id});
 }
 
 TEST(ProgramTest, TypeIdsSurviveInterleavedRegistration) {
@@ -209,7 +209,7 @@ TEST(ProgramTest, TypeIdsSurviveInterleavedRegistration) {
 		Instance(x, "first"), Instance(y, "second")
 	}));
 	Decl method("combine", {Instance(y, "other")}, pair, x);
-	TermId term = prog.createTerm(a, method);
+	int term = prog.createTerm(a, method);
 
 	size_t capacity = prog.types.elems.capacity();
 	for (size_t i = 0; i <= capacity; i++) {
@@ -227,7 +227,7 @@ TEST(ProgramTest, TypeIdsSurviveInterleavedRegistration) {
 	EXPECT_EQ(stored.members[0].type, x);
 	EXPECT_EQ(stored.members[1].type, y);
 	EXPECT_EQ(prog.termAt(term).decl.ret, pair);
-	EXPECT_EQ(prog.findTerms(a, method), vector<TermId>{term});
+	EXPECT_EQ(prog.findTerms(a, method), vector<int>{term});
 	Prototype proto = prog.getPrototype(term);
 	EXPECT_EQ(proto.recv, "Word");
 	EXPECT_EQ(prog.findDecl(proto), method);
@@ -248,19 +248,19 @@ TEST(ProgramTest, QualifiedFreeTermsHaveNoReceiver) {
 	Prototype fb("b.f()");
 	EXPECT_EQ(prog.findDecl(fa).recv, -1);
 	EXPECT_EQ(prog.findDecl(fb).recv, -1);
-	TermId first = prog.getTerm(fa);
-	TermId second = prog.getTerm(fb);
-	EXPECT_EQ(first.mod, a);
-	EXPECT_EQ(second.mod, b);
-	EXPECT_EQ(prog.findTerms(fa), vector<TermId>{first});
-	EXPECT_EQ(prog.findTerms(fb), vector<TermId>{second});
+	int first = prog.getTerm(fa);
+	int second = prog.getTerm(fb);
+	EXPECT_EQ(prog.termAt(first).mod, a);
+	EXPECT_EQ(prog.termAt(second).mod, b);
+	EXPECT_EQ(prog.findTerms(fa), vector<int>{first});
+	EXPECT_EQ(prog.findTerms(fb), vector<int>{second});
 }
 
 TEST(ProgramIdentity, VariantIndicesAreLocalToTheirTerms) {
 	Program prog;
-	TermId a = prog.createTerm(prog.getModule("A"), Term("f", {}));
-	TermId b = prog.createTerm(prog.getModule("B"), Term("f", {}));
-	for (TermId term : {a, b}) {
+	int a = prog.createTerm(prog.getModule("A"), Term("f", {}));
+	int b = prog.createTerm(prog.getModule("B"), Term("f", {}));
+	for (int term : {a, b}) {
 		prog.termAt(term).createVariant(Variant("source", term));
 		prog.termAt(term).createVariant(Variant("target", term, 0));
 	}
@@ -276,12 +276,63 @@ TEST(ProgramIdentity, VariantIndicesAreLocalToTheirTerms) {
 	EXPECT_TRUE(view.varValid({b, 2}));
 	EXPECT_FALSE(view.varValid({a, -1}));
 	EXPECT_FALSE(view.varValid({}));
-	EXPECT_EQ(view.varAt(left).as<TermId>(), a);
-	EXPECT_EQ(view.varAt(view.termAt(a).impl.at(0)).as<TermId>(), b);
+	EXPECT_EQ(view.varAt(left).as<int>(), a);
+	EXPECT_EQ(view.varAt(view.termAt(a).impl.at(0)).as<int>(), b);
 	for (VariantId child : {left, right}) {
 		VariantId parent{child.term, view.varAt(child).super};
 		ASSERT_TRUE(view.varValid(parent));
-		EXPECT_EQ(view.varAt(parent).as<TermId>(), child.term);
+		EXPECT_EQ(view.varAt(parent).as<int>(), child.term);
 		EXPECT_EQ(view.varAt(parent).derived, vector<int>{child.var});
 	}
+}
+
+TEST(ProgramIdentity, TermIdsSurviveRegistryGrowth) {
+	Program prog;
+	int a = prog.getModule("A");
+	int b = prog.getModule("B");
+	int word = prog.createType(a, Type::typeOf("Word"));
+	Decl plain("f", {});
+	Decl overload("f", {Instance(word, "arg")});
+	int first = prog.getTerm(a, plain);
+	int other = prog.getTerm(b, plain);
+	int second = prog.getTerm(a, overload);
+	prog.termAt(first).createVariant(Variant("test", 10));
+	prog.termAt(other).createVariant(Variant("test", 20));
+	prog.termAt(second).createVariant(Variant("test", 30));
+	prog.termAt(second).impl.push_back({other, 0});
+
+	for (int i = 0; i < 256; i++) {
+		prog.createTerm(b, Term("extra" + std::to_string(i), {}));
+	}
+
+	EXPECT_EQ(prog.getTerm(a, plain), first);
+	EXPECT_EQ(prog.getTerm(b, plain), other);
+	EXPECT_EQ(prog.getTerm(a, overload), second);
+	EXPECT_EQ(prog.modAt(a).terms, (vector<int>{first, second}));
+	EXPECT_EQ(prog.getPrototype(second).mod, "A");
+	EXPECT_EQ(prog.getPrototype(other).mod, "B");
+	EXPECT_EQ(prog.varAt({first, 0}).as<int>(), 10);
+	EXPECT_EQ(prog.varAt({other, 0}).as<int>(), 20);
+	EXPECT_EQ(prog.varAt({second, 0}).as<int>(), 30);
+	EXPECT_EQ(prog.varAt(prog.termAt(second).impl.at(0)).as<int>(), 20);
+	EXPECT_FALSE(prog.termValid(-1));
+	EXPECT_FALSE(prog.termValid((int)prog.terms.size()));
+}
+
+TEST(ProgramIdentity, TraversalPreservesModuleOrderAfterInterleavedRegistration) {
+	Program prog;
+	prog.getModule("empty");
+	int a = prog.getModule("A");
+	prog.getModule("gap");
+	int b = prog.getModule("B");
+	EXPECT_EQ(prog.begin(), prog.end());
+	int first = prog.createTerm(a, Term("f", {}));
+	int other = prog.createTerm(b, Term("f", {}));
+	int second = prog.createTerm(a, Term("g", {}));
+
+	EXPECT_EQ(prog.begin(), first);
+	EXPECT_EQ(prog.next(first), second);
+	EXPECT_EQ(prog.next(second), other);
+	EXPECT_EQ(prog.next(other), prog.end());
+	EXPECT_EQ(prog.end(), -1);
 }

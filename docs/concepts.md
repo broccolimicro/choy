@@ -60,7 +60,7 @@ A name passes through several forms during a build.
 | --- | --- |
 | `Typename` or `Prototype` | What did the source or user request? |
 | `Instance` or `Decl` | Which types and dimensions does the declaration use? |
-| Integer type ID or `TermId` | Where is the object in this program? |
+| Integer type or term ID | Where is the object in this program? |
 | Mangled name | How can a later run identify an exported definition? |
 
 Two overloads may share a name. Two variants may share a dialect.
@@ -132,9 +132,8 @@ encodings can implement `fixed`. A connection between incompatible
 encodings needs a converter. A cast between custom encodings should
 invoke the corresponding conversion term.
 
-Bok will own the concrete registry and implement arithmetic's `TypeSet`
-directly. A flat `index_vector` of terms will supply the integer IDs
-arithmetic expects. If addition needs a wider result, arithmetic can ask
+Program already assigns the integer IDs arithmetic expects. It will
+implement arithmetic's `TypeSet` directly. If addition needs a wider result, arithmetic can ask
 the registry for the corresponding specialization. How numeric built-ins
 share IDs and where the registry stores encoding fields remain open.
 

@@ -56,7 +56,7 @@ RotationPlan PassManager::planRotations(VariantId id, Predicate target) {
 	};
 
 	std::vector<Frame> frames;
-	frames.push_back({id, state[id.term.mod][id.term.index], RotationPlan(), target});
+	frames.push_back({id, state[id.term], RotationPlan(), target});
 	while (not frames.empty()) {
 		std::vector<Rotation> enabled;
 		for (size_t i = 0; i < rotations.size(); i++) {

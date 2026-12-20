@@ -41,10 +41,6 @@ bool operator==(const Instance &i0, const Instance &i1) {
 	return true;
 }
 
-bool TermId::hasTerm() const {
-	return mod >= 0 and index >= 0;
-}
-
 Decl::Decl() {
 	this->qualified = true;
 	this->hashed = false;

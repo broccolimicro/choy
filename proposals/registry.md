@@ -4,19 +4,9 @@
 
 ## Give a resolved call one identity
 
-Today a [TermId](../bok/instance.h) walks through a module and its term
-vector. Arithmetic expects an integer from `TypeSet::resolveTerm` that it
-can later pass to `termInputs`, `termOutputs` and the execution interface.
-A module-relative index can identify unrelated terms in different modules.
-
-Follow the [type registry](../docs/program.md#keep-track-of-identity)
-for terms. Store term definitions in Program, list their IDs in each
-module in declaration order and keep the owning module on each term.
-Use Program's creation and lookup functions throughout the migration.
-Audit callers that index module vectors directly.
-
-Append declarations throughout a compilation. Keep IDs across insertions
-and reacquire references afterward.
+Return the [program-wide term ID](../docs/program.md#keep-track-of-identity)
+from `TypeSet::resolveTerm`. Use the same ID for `termInputs`, `termOutputs`
+and execution. Audit callers that index module vectors directly.
 
 ## Follow a template call
 

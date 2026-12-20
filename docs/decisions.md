@@ -91,16 +91,17 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 ## 8. Types and arithmetic
 
 - A data type describes stored data and an interface describes supported behavior.
-- **Pending** Bok owns the concrete type and term registry and implements arithmetic's TypeSet directly.
+- Program owns the concrete type and term registries.
+- **Pending** Program implements arithmetic's TypeSet directly.
 - Program manages declaration creation and lookup.
 - Program stores types in an append-only index_vector with program-wide integer IDs.
 - An absent type uses -1 regardless of module qualification.
 - Modules list type IDs in declaration order.
 - Each registered type records its owning module.
-- **Pending** Program stores terms in an append-only index_vector with program-wide integer IDs.
-- **Pending** An absent term uses -1.
-- **Pending** Modules list term IDs in declaration order.
-- **Pending** Each registered term records its owning module.
+- Program stores terms in an append-only index_vector with program-wide integer IDs.
+- An absent term uses -1.
+- Modules list term IDs in declaration order.
+- Each registered term records its owning module.
 - VariantId pairs a term ID with a variant index local to that term.
 - Term implementation links select a specific variant of the referenced term.
 - Module selections use explicit entry points separate from term IDs.

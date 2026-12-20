@@ -57,8 +57,7 @@ struct State {
 };
 
 typedef std::vector<State> TermState;
-typedef std::vector<TermState> ModuleState;
-typedef std::vector<ModuleState> ProgramState;
+typedef std::vector<TermState> ProgramState;
 
 struct Rotation {
 	VariantId id;

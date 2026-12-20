@@ -28,19 +28,8 @@ struct Instance {
 // for equality, only type and dimensions (semantic equality, not syntactic)
 bool operator==(const Instance &i0, const Instance &i1);
 
-struct TermId {
-	TermId() = default;
-	TermId(int mod, int index) : mod(mod), index(index) {}
-
-	int mod = -1;
-	int index = -1;
-
-	bool hasTerm() const;
-	auto operator<=>(const TermId &) const = default;
-};
-
 struct VariantId {
-	TermId term;
+	int term = -1;
 	int var = -1;
 
 	auto operator<=>(const VariantId &) const = default;

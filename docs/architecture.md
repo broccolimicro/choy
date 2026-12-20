@@ -8,13 +8,13 @@ share the same identifiers as compilation passes.
 Project                              Program
   imports and sources                  types
   dialects and filetypes  -- load -->  modules
-                                         type IDs
-  technology settings     <-- save --    terms
-                                           declaration
-                                           local symbol table
-                                           variants
-                                             definition and metadata
-                                             parent and children
+                                         type and term IDs
+  technology settings     <-- save --  terms
+                                         declaration
+                                         local symbol table
+                                         variants
+                                           definition and metadata
+                                           parent and children
 ```
 
 ## Follow a build

@@ -65,17 +65,20 @@ Similarly, `getModule` creates a missing namespace and `findModule` only searche
 | --- | --- |
 | Integer type ID `t` | `types[t]` |
 | `int m` | `mods[m]` |
-| `TermId(m, t)` | `mods[m].terms[t]` |
-| `VariantId{TermId(m, t), v}` | `mods[m].terms[t].variants[v]` |
+| Integer term ID `id` | `terms[id]` |
+| `VariantId{id, v}` | `terms[id].variants[v]` |
 
-Program owns the append-only type registry. Each module lists type IDs
-in declaration order. Use `typeAt(t).mod` to recover the owning module.
+Program owns separate append-only registries for types and terms. Each
+module lists their IDs in declaration order. For example, the first term
+in module `m` is `termAt(modAt(m).terms.front())` when the list is nonempty.
+Use `typeAt(t).mod` or `termAt(id).mod` to recover the owning module.
 A qualified free function still has `recv == -1`. Its prototype selects
 the namespace independently of the receiver.
 
-A missing index uses -1. The default `TermId()` marks
-the end of term iteration. Use `begin()`,
-`next(id)` and `end()` to walk terms across modules.
+A missing ID uses -1. Zero is valid in every registry. Use `begin()`,
+`next(id)` and `end()` to walk terms in module order, skipping empty
+modules. Interleaved registrations can make consecutive IDs belong to
+different modules.
 
 An index belongs to a particular program. Appending entries preserves
 existing indices but can invalidate references into a vector. Reacquire

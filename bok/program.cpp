@@ -1,5 +1,7 @@
 #include "program.h"
 
+#include <algorithm>
+
 namespace bok {
 
 Module::Module() {
@@ -56,12 +58,11 @@ int Program::findType(int mod, const string &name) const {
 	return -1;
 }
 
-vector<TermId> Program::findTerms(int mod, const Decl &decl) const {
-	vector<TermId> result;
-	const auto &terms = mods[mod].terms;
-	for (int i = 0; i < (int)terms.size(); i++) {
-		if (terms[i].decl == decl) {
-			result.emplace_back(mod, i);
+vector<int> Program::findTerms(int mod, const Decl &decl) const {
+	vector<int> result;
+	for (int id : mods[mod].terms) {
+		if (terms[id].decl == decl) {
+			result.push_back(id);
 		}
 	}
 	return result;
@@ -124,13 +125,13 @@ Decl Program::findDecl(Prototype proto, int index) const {
 	return result;
 }
 
-vector<TermId> Program::findTerms(std::string mod, Decl decl, int index) const {
+vector<int> Program::findTerms(std::string mod, Decl decl, int index) const {
 	if (decl.qualified and not decl.hashed) {
 		decl.argsHash = getArgsHash(decl);
 		decl.hashed = true;
 	}
 
-	vector<TermId> result;
+	vector<int> result;
 	if (mod.empty()) {
 		// Then this is in the global namespace
 		if (global >= 0) {
@@ -150,8 +151,8 @@ vector<TermId> Program::findTerms(std::string mod, Decl decl, int index) const {
 	return result;
 }
 
-vector<TermId> Program::findTerms(Prototype proto, int index) const {
-	vector<TermId> result;
+vector<int> Program::findTerms(Prototype proto, int index) const {
+	vector<int> result;
 	if (proto.empty()) {
 		return result;
 	}
@@ -159,7 +160,7 @@ vector<TermId> Program::findTerms(Prototype proto, int index) const {
 	return findTerms(proto.mod, findDecl(proto), index);
 }
 
-TermId Program::getTerm(Prototype proto, int index) {
+int Program::getTerm(Prototype proto, int index) {
 	if (not proto.mod.empty()) {
 		index = getModule(proto.mod);
 	}
@@ -197,36 +198,44 @@ Prototype Program::getPrototype(const Decl &decl, std::string mod) const {
 	return result; 
 }
 
-Prototype Program::getPrototype(TermId idx) const {
+Prototype Program::getPrototype(int idx) const {
 	if (not termValid(idx)) {
 		return Prototype();
 	}
-	return getPrototype(termAt(idx).decl, modAt(idx).name);
+	const auto &term = termAt(idx);
+	return getPrototype(term.decl, modAt(term.mod).name);
 }
 
-TermId Program::begin() const {
-	return next(TermId(0, -1));
-}
-
-TermId Program::next(TermId idx) const {
-	idx.index++;
-	if (idx.mod < (int)mods.size()
-		and idx.index >= (int)mods[idx.mod].terms.size()) {
-		idx.mod++;
-		while (idx.mod < (int)mods.size()
-			and mods[idx.mod].terms.empty()) {
-			idx.mod++;
+int Program::begin() const {
+	for (const auto &mod : mods) {
+		if (not mod.terms.empty()) {
+			return mod.terms.front();
 		}
-		idx.index = 0;
 	}
-	if (idx.mod >= (int)mods.size()) {
-		return TermId();
-	}
-	return idx;
+	return end();
 }
 
-TermId Program::end() const {
-	return TermId();
+int Program::next(int idx) const {
+	if (not termValid(idx)) {
+		return end();
+	}
+	int mod = termAt(idx).mod;
+	// Append-only registration keeps each module's IDs in increasing order.
+	const auto &ids = mods[mod].terms;
+	auto next = std::upper_bound(ids.begin(), ids.end(), idx);
+	if (next != ids.end()) {
+		return *next;
+	}
+	for (++mod; mod < (int)mods.size(); mod++) {
+		if (not mods[mod].terms.empty()) {
+			return mods[mod].terms.front();
+		}
+	}
+	return end();
+}
+
+int Program::end() const {
+	return -1;
 }
 
 bool Program::modValid(int mod) const {
@@ -237,12 +246,8 @@ bool Program::typeValid(int idx) const {
 	return types.is_valid(idx);
 }
 
-bool Program::modValid(TermId idx) const {
-	return modValid(idx.mod);
-}
-
-bool Program::termValid(TermId idx) const {
-	return modValid(idx) and idx.index >= 0 and idx.index < (int)mods[idx.mod].terms.size();
+bool Program::termValid(int idx) const {
+	return terms.is_valid(idx);
 }
 
 bool Program::varValid(VariantId idx) const {
@@ -265,24 +270,16 @@ Type &Program::typeAt(int idx) {
 	return types[idx];
 }
 
-const Module &Program::modAt(TermId idx) const {
-	return mods[idx.mod];
-}
-
-const Term &Program::termAt(TermId idx) const {
-	return mods[idx.mod].terms[idx.index];
+const Term &Program::termAt(int idx) const {
+	return terms[idx];
 }
 
 const Variant &Program::varAt(VariantId idx) const {
 	return termAt(idx.term).variants[idx.var];
 }
 
-Module &Program::modAt(TermId idx) {
-	return mods[idx.mod];
-}
-
-Term &Program::termAt(TermId idx) {
-	return mods[idx.mod].terms[idx.index];
+Term &Program::termAt(int idx) {
+	return terms[idx];
 }
 
 Variant &Program::varAt(VariantId idx) {
@@ -297,7 +294,7 @@ size_t Program::getArgsHash(Decl decl) const {
 	return getHash(args);
 }
 
-TermId Program::getTerm(int mod, Decl decl) {
+int Program::getTerm(int mod, Decl decl) {
 	if (decl.qualified and decl.argsHash == 0) {
 		decl.argsHash = getArgsHash(decl);
 		decl.hashed = true;
@@ -317,17 +314,18 @@ TermId Program::getTerm(int mod, Decl decl) {
 	return ids.front();
 }
 
-TermId Program::createTerm(int mod, Term term) {
+int Program::createTerm(int mod, Term term) {
 	if (term.decl.qualified and term.decl.argsHash == 0) {
 		term.decl.argsHash = getArgsHash(term.decl);
 		term.decl.hashed = true;
 	}
-	auto &terms = mods[mod].terms;
-	terms.push_back(term);
-	return TermId(mod, (int)terms.size()-1);
+	term.mod = mod;
+	int id = (int)terms.emplace(term);
+	mods[mod].terms.push_back(id);
+	return id;
 }
 
-void Program::print(TermId id) const {
+void Program::printTerm(int id) const {
 	std::string result = "undef";
 	if (termValid(id)) {
 		result = getPrototype(id).to_string();
@@ -335,7 +333,7 @@ void Program::print(TermId id) const {
 	printf("%s", result.c_str());
 }
 
-void Program::print(int id) const {
+void Program::printType(int id) const {
 	std::string result = "void";
 	if (typeValid(id)) {
 		result = typeAt(id).name;
@@ -345,7 +343,7 @@ void Program::print(int id) const {
 
 void Program::print(const Decl &decl) const {
 	if (typeValid(decl.recv)) {
-		print(decl.recv);
+		printType(decl.recv);
 		printf("::");
 	}
 	printf("%s(", decl.name.c_str());
@@ -356,12 +354,12 @@ void Program::print(const Decl &decl) const {
 		print(decl.args[i]);
 	}
 	printf(") ");
-	print(decl.ret);
+	printType(decl.ret);
 	printf(" hash=%zu", decl.argsHash);
 }
 
 void Program::print(const Instance &inst) const {
-	print(inst.type);
+	printType(inst.type);
 	printf(" %s", inst.name.c_str());
 	for (int i = 0; i < (int)inst.size.size(); i++) {
 		printf("[%d]", inst.size[i]);
@@ -418,7 +416,7 @@ void Program::print(const Module &mod) const {
 		print(typeAt(mod.types[i]));
 	}
 	for (int i = 0; i < (int)mod.terms.size(); i++) {
-		print(mod.terms[i]);
+		print(termAt(mod.terms[i]));
 	}
 	printf("}\n");
 }

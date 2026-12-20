@@ -8,10 +8,10 @@ TEST(ProjectSave, SelectionLimitsWhichVariantsReachTheWriter) {
 	Program prog;
 	int a = prog.getModule("A");
 	int b = prog.getModule("B");
-	TermId first = prog.createTerm(a, Term("f", {}));
-	TermId second = prog.createTerm(a, Term("g", {}));
-	TermId other = prog.createTerm(b, Term("f", {}));
-	for (TermId term : {first, second, other}) {
+	int first = prog.createTerm(a, Term("f", {}));
+	int other = prog.createTerm(b, Term("f", {}));
+	int second = prog.createTerm(a, Term("g", {}));
+	for (int term : {first, second, other}) {
 		prog.termAt(term).createVariant(Variant("test"));
 	}
 	prog.termAt(first).createVariant(Variant("test", {}, 0));
@@ -25,12 +25,13 @@ TEST(ProjectSave, SelectionLimitsWhichVariantsReachTheWriter) {
 	written.clear();
 	project.pushDialect("test", {}, nullptr, nullptr);
 	project.pushFiletype("test", "out", nullptr, nullptr,
-		[](fs::path, Project &, const Filetype &, const Program &, VariantId id) {
+		[](fs::path path, Project &, const Filetype &, const Program &program, VariantId id) {
+			EXPECT_EQ(path.parent_path().filename(), program.getPrototype(id.term).mod);
 			written.push_back(id);
 		});
 
 	EXPECT_FALSE(project.saveModule(prog, -1));
-	EXPECT_FALSE(project.saveTerm(prog, {}));
+	EXPECT_FALSE(project.saveTerm(prog, -1));
 	EXPECT_FALSE(project.saveVariant(prog, {second, 1}));
 	EXPECT_TRUE(written.empty());
 

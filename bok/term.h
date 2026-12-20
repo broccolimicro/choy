@@ -47,6 +47,8 @@ struct Variant {
 // Term represents a function/process definition in the program
 // This includes both the declaration and the implementation
 struct Term {
+	int mod = -1; // Owning module after registration
+
 	// Implements relationships between terms. If one term implements
 	// another, then their high-level behaviors should be equivalent within
 	// the valid set of environments.
