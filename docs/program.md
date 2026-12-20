@@ -1,0 +1,70 @@
+# Program and names
+
+A [Program](../bok/program.h) owns a vector of modules. Each module is a
+namespace containing types and terms. It also stores alias pairs and an
+`isTech` flag. The current type lookup searches type names directly and
+does not follow those aliases.
+
+## Resolve a type
+
+A new program starts without a global module. Calling `loadGlobalTypes`
+once installs the interfaces `wire`, `bool`, `ufixed`, `fixed` and `chan`.
+Subsequent calls return immediately while the global index is set.
+
+For `findType("", "wire", current)`, the global module takes precedence
+over a local type with the same name. An explicit module name restricts
+lookup to that module. Check `typeValid` before using `typeAt` on an
+untrusted result.
+
+[Type](../bok/type.h) stores a name, a kind, member instances and method
+declarations. `typeOf` constructs a regular type and `interfaceOf` constructs
+an interface with methods and no data members. The method bodies live on terms.
+
+## Resolve a term
+
+[Typename and Prototype](../bok/proto.h) hold textual names. A prototype
+can carry a module, receiver, argument types and dimensions, argument
+hash and variant selection. For example, `geometry.Point::translate(fixed,fixed)@2`
+names a method and requests a variant.
+
+1. `findDecl` resolves receiver and argument names into a [Decl](../bok/instance.h).
+   A declaration can also store a return type. A prototype supplies no return type.
+2. `findTerms` returns matching IDs. Unqualified term lookup tries the
+   global module first and falls back to the supplied current module.
+   The prototype overload passes the current index to term lookup but
+   calls `findDecl(proto)` without it. Take care with local argument types.
+3. The resulting IDs select terms. The prototype's variant number is not
+   applied by this search. Select and validate a variant separately.
+4. `getPrototype` reconstructs module, receiver, name and argument type
+   information from a term. It does not restore a selected variant number.
+
+### How matching works
+
+[Declaration comparison](../bok/instance.cpp) first checks receiver and
+name. If both declarations specify their arguments, it compares the
+ordered types and array dimensions. Argument names and return types do
+not distinguish overloads. Otherwise, two available hashes must match.
+With less information, several declarations can match the same query.
+
+Use `findTerms` to inspect all candidates. [Module::getTerm](../bok/program.cpp)
+creates a missing term, warns and takes the first of multiple matches,
+and can replace an incomplete declaration with a qualified one.
+Similarly, `getModule` creates a missing namespace and `findModule` only searches.
+
+## Keep track of identity
+
+| Handle | Index path |
+| --- | --- |
+| `TypeId(m, t)` | `mods[m].types[t]` |
+| `TermId(m)` | `mods[m]` |
+| `TermId(m, t)` | `mods[m].terms[t]` |
+| `TermId(m, t, v)` | `mods[m].terms[t].variants[v]` |
+
+A missing index uses -1. The default `TermId()` selects the whole program
+for saving and also serves as the end of term iteration. Use `begin()`,
+`next(id)` and `end()` to walk terms across modules.
+
+An index belongs to a particular program. Appending entries preserves
+existing indices but can invalidate references into a vector. Reacquire
+references through `modAt`, `typeAt`, `termAt` or `varAt` after growth.
+Reordering or removing entries can change what a stored ID denotes.

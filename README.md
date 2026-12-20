@@ -1,98 +1,78 @@
 # Bok
 
-Bok is a compiler framework for hardware description languages within the Bok CAD ecosystem. It provides a flexible architecture for representing, analyzing, and transforming hierarchical hardware designs with a focus on asynchronous circuits.
+Bok is the C++20 library that keeps track of a hardware design as it moves
+between languages and stages of compilation. A process can start as a
+handshaking expansion, acquire a production rule implementation and later
+become a transistor circuit. Each representation is a **variant** of the
+same **term**. A tool can follow those links back to the original process.
 
-## Overview
+A [Program](docs/program.md) owns the design. A [Project](docs/project.md)
+connects it to source files, generated artifacts and technology settings.
+The host tool supplies the parsers, transformations and writers.
 
-Bok serves as the foundational layer of the Bok hardware compilation and verification system. It provides:
+## Build and test
 
-- A modular architecture for organizing hardware designs
-- A type system supporting both data types and interfaces
-- A flexible process/function representation system
-- Support for multiple language dialects (CHP, HSE, PRS)
-- Variable expansion and scope management
-- Cross-module type and function resolution
+From this directory in a Bok checkout, use GNU Make and a C++20 compiler.
 
-Bok is designed to accommodate hardware specifications at various levels of abstraction, from high-level communicating processes (CHP) down to production rule sets (PRS) for asynchronous circuit implementation.
-
-## Architecture
-
-Bok uses a hierarchical organization model:
-
-- **Program**: Top-level container for all modules
-- **Module**: Compilation units containing terms and types
-- **Term**: Process/function definitions that can be written in various dialects
-- **Type**: Data structures and interfaces
-- **Instance**: Variable declarations with type information
-
-### Key Features
-
-- **Module System**: Organizes hardware components into namespaces
-- **Type Hierarchy**: Supports both regular data types and interfaces
-- **Dialect System**: Allows for multiple language representations within the same framework
-- **Variable Expansion**: Flattens hierarchical designs for analysis and transformation
-- **Symbol Management**: Maintains variable scoping and visibility
-
-## Components
-
-### Core Classes
-
-- `Program`: Manages modules and cross-module type/term resolution
-- `Module`: Contains terms and types within a namespace
-- `Term`: Represents processes or functions with dialect-specific implementations
-- `Type`: Defines data types and interfaces
-- `Instance`: Represents variable declarations
-- `Decl`: Represents function/method prototypes
-- `SymbolTable`: Manages variable scoping and lookup
-- `VariableExpander`: Traverses and flattens nested type hierarchies
-
-### Type System
-
-Bok supports two fundamental kinds of types:
-- **Regular Types** (`TYPE`): Can have both data members and methods
-- **Interfaces** (`INTERFACE`): Can only have methods
-
-The global module provides built-in interfaces:
-- `chan`: For communication channels
-- `fixed`: For fixed-point numbers
-- `ufixed`: For unsigned fixed-point numbers
-- `bool`: For boolean values
-
-### Dialect System
-
-The dialect system allows for multiple hardware description languages to coexist within the same framework. Each dialect can have its own syntax and semantics but shares the common term declaration structure. This enables support for:
-
-- CHP (Communicating Hardware Processes)
-- HSE (Handshaking Expansions)
-- PRS (Production Rule Sets)
-
-## Building
-
-To build the bok library:
-
-```bash
+```sh
+make -C ../common
+make -C ../parse
+make -C ../boolean
 make lib
 ```
 
-To build and run tests:
+This builds `libbok.a`. With GoogleTest built in `../../googletest/build`,
+build the test executable and run it separately.
 
-```bash
+```sh
 make tests
+./test
 ```
 
-For code coverage analysis:
+See [Development](docs/development.md) for setup, filters and coverage.
 
-```bash
-make coverage
+## Quick start
+
+Create a compound type and ask for its wire members. The program prints
+`bus.request` and `bus.acknowledge` in declaration order.
+
+```cpp
+#include <bok/expand.h>
+#include <iostream>
+
+int main() {
+    bok::Program program;
+    bok::loadGlobalTypes(program);
+    int module = program.getModule("example");
+    auto wire = program.findType("", "wire");
+    auto channel = bok::Type::typeOf("Handshake", {
+        bok::Instance(wire, "request"),
+        bok::Instance(wire, "acknowledge")
+    });
+    int index = program.mods[module].createType(channel);
+
+    bok::VariableExpander members(program);
+    members.registerType(wire);
+    members.start(bok::Instance(bok::TypeId(module, index), "bus"));
+    while (!members.done()) {
+        std::cout << members.next().name << '\n';
+    }
+}
 ```
 
-## Integration
+Save the example as `example.cpp` and run it from the library root.
 
-Bok is designed to integrate with other components in the Bok ecosystem:
+```sh
+c++ -std=c++20 -I. -I../common -I../parse -I../boolean example.cpp \
+    libbok.a ../boolean/libboolean.a ../parse/libparse.a ../common/libcommon.a -o example
+./example
+```
 
-- Relies on `parse` and `common` libraries
-- Potentially targets LLVM/MLIR for code generation
-- Supports FPGA implementations through dataflow representations
+## Documentation
+
+Start with the [guide index](docs/README.md) or follow a complete
+[build through the library](docs/architecture.md). The [compilation guide](docs/compilation.md)
+explains how a host adds a new implementation to an existing term.
 
 ## License
 
