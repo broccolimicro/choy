@@ -36,8 +36,8 @@ struct PassManager;
 
 // constrains design space, creates new variant
 struct Pass {
-	typedef bool (*ReadyFunc)(const PassManager&, const Program&, TermId id, std::vector<TermId> &watch); 
-	typedef bool (*ExecFunc)(const PassManager&, Program&, TermId id);
+	typedef bool (*ReadyFunc)(const PassManager&, const Program&, VariantId id, std::vector<VariantId> &watch);
+	typedef bool (*ExecFunc)(const PassManager&, Program&, VariantId id);
 
 	ReadyFunc ready;
 	ExecFunc exec;
@@ -61,8 +61,7 @@ typedef std::vector<TermState> ModuleState;
 typedef std::vector<ModuleState> ProgramState;
 
 struct Rotation {
-	TermId id;
-	int variant;
+	VariantId id;
 	int pass;
 
 	int prev;
@@ -84,7 +83,7 @@ struct PassManager {
 	PassManager();
 	~PassManager();
 
-	RotationPlan planRotations(TermId id, Predicate target);
+	RotationPlan planRotations(VariantId id, Predicate target);
 	bool build();
 };
 

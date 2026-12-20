@@ -35,4 +35,28 @@ and modValid(int) take module indices. Do not pass a type ID to either.
 
 Keep IDs across registration and reacquire references after growth.
 Use prog.print(prog.mods[m]) in place of prog.mods[m].print().
-TermId and variant selection are unchanged.
+
+Term and variant selection
+==========================
+
+Keep TermId(m, t) for term lookup and iteration. Use VariantId for varAt,
+varValid, file writers, dialect linkers, pass callbacks and rotation plans.
+Rotation::id now includes the local variant index in id.var.
+
+    Before    TermId id(m, t, v);
+    After     VariantId id{TermId(m, t), v};
+
+Use termAt(id.term) and getPrototype(id.term). In bin/ckt/src/format
+loaders such as loadSpice, keep returning term IDs. Store createVariant's
+result separately and use varAt({term, v}) to mark a source variant.
+
+    Before    project.save(prog, TermId(m));
+    After     project.saveModule(prog, m);
+
+Use saveTerm(prog, term) and saveVariant(prog, id) for narrower selections.
+save(prog) still walks the program. In bin/ckt/src/build.cpp and compare.cpp
+handle module selections separately instead of constructing TermId(m).
+
+Term::impl now stores VariantId. Use {target, 0} for the root previously
+selected by verifyImpl in compare.cpp. Validate the link with varValid
+and compare against varAt(link) to honor an explicitly selected variant.

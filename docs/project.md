@@ -67,7 +67,9 @@ still serves both caching and delivery.
 
 ## Save generated variants
 
-`save` accepts a whole program, module, term or variant selection. The
+Use `save(program)` for all non-technology modules. Use `saveModule(program, m)`,
+`saveTerm(program, term)` or `saveVariant(program, id)` for a narrower scope.
+Invalid selections return false. Writers receive the selected `VariantId`. The
 term walk starts at variant zero and follows child links. A parent with
 a direct child of the same dialect is skipped for export. Independent
 roots beyond variant zero are outside that walk. Direct variant export
@@ -75,7 +77,7 @@ skips source variants and selects the dialect's first available writer.
 
 | Level | Name below the corresponding build directory |
 | --- | --- |
-| Term | `getPrototype(id).mangle(false)` plus the extension |
+| Term | `getPrototype(id.term).mangle(false)` plus the extension |
 | Module | `module.<ext>` |
 | Project | `project.<ext>` |
 

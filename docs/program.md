@@ -64,17 +64,17 @@ Similarly, `getModule` creates a missing namespace and `findModule` only searche
 | Handle | Index path |
 | --- | --- |
 | Integer type ID `t` | `types[t]` |
-| `TermId(m)` | `mods[m]` |
+| `int m` | `mods[m]` |
 | `TermId(m, t)` | `mods[m].terms[t]` |
-| `TermId(m, t, v)` | `mods[m].terms[t].variants[v]` |
+| `VariantId{TermId(m, t), v}` | `mods[m].terms[t].variants[v]` |
 
 Program owns the append-only type registry. Each module lists type IDs
 in declaration order. Use `typeAt(t).mod` to recover the owning module.
 A qualified free function still has `recv == -1`. Its prototype selects
 the namespace independently of the receiver.
 
-A missing index uses -1. The default `TermId()` selects the whole program
-for saving and also serves as the end of term iteration. Use `begin()`,
+A missing index uses -1. The default `TermId()` marks
+the end of term iteration. Use `begin()`,
 `next(id)` and `end()` to walk terms across modules.
 
 An index belongs to a particular program. Appending entries preserves

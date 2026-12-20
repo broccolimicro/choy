@@ -316,106 +316,116 @@ bool Project::load(Program &prgm) {
 	return true;
 }
 
-bool Project::save(Program &prgm, TermId id) {
-	if (id.hasVar()) {
-		const bok::Variant &variant = prgm.varAt(id);
-		if (variant.fromSource) {
-			return false;
+bool Project::saveVariant(Program &prgm, VariantId id) {
+	if (not prgm.varValid(id)) {
+		return false;
+	}
+	const bok::Variant &variant = prgm.varAt(id);
+	if (variant.fromSource) {
+		return false;
+	}
+
+	const Dialect *dialect = getDialect(variant.meta.dialect);
+	if (dialect == nullptr) {
+		return false;
+	}
+
+	const Filetype *filetype = nullptr;
+	for (std::string ext : dialect->filetypes) {
+		filetype = getFiletype(ext);
+		if (filetype != nullptr and filetype->write != nullptr) {
+			break;
 		}
+	}
 
-		const Dialect *dialect = getDialect(variant.meta.dialect);
-		if (dialect == nullptr) {
-			return false;
-		}
+	if (filetype == nullptr or filetype->write == nullptr) {
+		return false;
+	}
 
-		const Filetype *filetype = nullptr;
-		for (std::string ext : dialect->filetypes) {
-			filetype = getFiletype(ext);
-			if (filetype != nullptr and filetype->write != nullptr) {
-				break;
-			}
-		}
+	if (filetype->level == Filetype::PROJECT) {
+		fs::path emitDir = rootDir / BUILD / rootpathFromModule(modName);
+		std::filesystem::create_directories(emitDir.string());
 
-		if (filetype == nullptr or filetype->write == nullptr) {
-			return false;
-		}
+		string filename = "project." + filetype->ext;
+		filetype->write((emitDir / filename).string(), *this, *filetype, prgm, id);
+	} else if (filetype->level == Filetype::MODULE) {
+		fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.mods[id.term.mod].name);
+		std::filesystem::create_directories(emitDir.string());
 
-		if (filetype->level == Filetype::PROJECT) {
-			fs::path emitDir = rootDir / BUILD / rootpathFromModule(modName);
-			std::filesystem::create_directories(emitDir.string());
+		string filename = "module." + filetype->ext;
+		filetype->write((emitDir / filename).string(), *this, *filetype, prgm, id);
 
-			string filename = "project." + filetype->ext;
-			filetype->write((emitDir / filename).string(), *this, *filetype, prgm, id);
-		} else if (filetype->level == Filetype::MODULE) {
-			fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.mods[id.mod].name);
-			std::filesystem::create_directories(emitDir.string());
+	} else {
+		fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.mods[id.term.mod].name);
+		std::filesystem::create_directories(emitDir.string());
 
-			string filename = "module." + filetype->ext;
-			filetype->write((emitDir / filename).string(), *this, *filetype, prgm, id);
+		string filename = prgm.getPrototype(id.term).mangle(false) + "." + filetype->ext;
+		filetype->write((emitDir / filename).string(), *this, *filetype, prgm, id);
+	}
+	return true;
+}
 
-		} else {
-			fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.mods[id.mod].name);
-			std::filesystem::create_directories(emitDir.string());
+bool Project::saveTerm(Program &prgm, TermId termId) {
+	if (not prgm.termValid(termId)) {
+		return false;
+	}
+	auto &term = prgm.termAt(termId);
+	if (term.variants.empty()) {
+		return false;
+	}
 
-			string filename = prgm.getPrototype(id).mangle(false) + "." + filetype->ext;
-			filetype->write((emitDir / filename).string(), *this, *filetype, prgm, id);
-		}
-		return true;
-	} else if (id.hasTerm()) {
-		auto &term = prgm.termAt(id);
-		if (term.variants.empty()) {
-			return false;
-		}
+	std::vector<int> stack(1, 0);
+	while (not stack.empty()) {
+		VariantId id{termId, stack.back()};
+		stack.pop_back();
 
-		std::vector<int> stack(1, 0);
-		while (not stack.empty()) {
-			id.var = stack.back();
-			stack.pop_back();
+		auto &var = term.variants[id.var];
 
-			auto &var = term.variants[id.var];
-
-			bool doExport = true;
-			for (int next : var.derived) {
-				if (next < 0 or next >= (int)term.variants.size()) {
-					continue;
-				}
-
-				stack.push_back(next);
-				if (var.meta.dialect == term.variants[next].meta.dialect) {
-					doExport = false;
-				}
-			}
-
-			if (var.meta.dialect.empty()) {
-				internal("", "dialect not defined for term '" + term.decl.name + "'", __FILE__, __LINE__);
+		bool doExport = true;
+		for (int next : var.derived) {
+			if (next < 0 or next >= (int)term.variants.size()) {
 				continue;
 			}
 
-			if (doExport) {
-				save(prgm, id);
+			stack.push_back(next);
+			if (var.meta.dialect == term.variants[next].meta.dialect) {
+				doExport = false;
 			}
 		}
-		return true;
-	} else if (id.hasMod()) {
-		bool result = true;
-		for (id.index = 0; id.index < (int)prgm.modAt(id.mod).terms.size(); id.index++) {
-			if (not save(prgm, id)) {
-				result = false;
-			}
+
+		if (var.meta.dialect.empty()) {
+			internal("", "dialect not defined for term '" + term.decl.name + "'", __FILE__, __LINE__);
+			continue;
 		}
-		return result;
-	} else {
-		bool result = true;
-		for (id.mod = 0; id.mod < (int)prgm.mods.size(); id.mod++) {
-			if (not prgm.modAt(id).isTech) {
-				if (not save(prgm, id)) {
-					result = false;
-				}
-			}
+
+		if (doExport) {
+			saveVariant(prgm, id);
 		}
-		return result;
 	}
-	return false;
+	return true;
+}
+
+bool Project::saveModule(Program &prgm, int mod) {
+	if (not prgm.modValid(mod)) {
+		return false;
+	}
+	bool result = true;
+	for (int i = 0; i < (int)prgm.modAt(mod).terms.size(); i++) {
+		if (not saveTerm(prgm, TermId(mod, i))) {
+			result = false;
+		}
+	}
+	return result;
+}
+
+bool Project::save(Program &prgm) {
+	bool result = true;
+	for (int mod = 0; mod < (int)prgm.mods.size(); mod++) {
+		if (not prgm.modAt(mod).isTech and not saveModule(prgm, mod)) {
+			result = false;
+		}
+	}
+	return result;
 }
 
 bool isSubpath(fs::path a, fs::path b) {

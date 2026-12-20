@@ -1,5 +1,6 @@
 #pragma once
 
+#include <compare>
 #include <vector>
 #include <string>
 
@@ -27,29 +28,23 @@ struct Instance {
 // for equality, only type and dimensions (semantic equality, not syntactic)
 bool operator==(const Instance &i0, const Instance &i1);
 
-// TermId is a reference to a specific term within a specific module
-// Used to uniquely identify a term across the entire program
 struct TermId {
-	TermId(int mod=-1, int index=-1, int var=-1);
-	~TermId();
+	TermId() = default;
+	TermId(int mod, int index) : mod(mod), index(index) {}
 
-	int mod;    // Index of the module containing the term
-	int index;  // Index of the term within the module
-	int var;    // index of the variant within the term
+	int mod = -1;
+	int index = -1;
 
-	// Checks if this TermId references a valid term
-	bool hasMod() const;
 	bool hasTerm() const;
-	bool hasVar() const;
+	auto operator<=>(const TermId &) const = default;
 };
 
-// Comparison operators for TermId
-bool operator==(TermId t0, TermId t1);
-bool operator!=(TermId t0, TermId t1);
-bool operator<(TermId t0, TermId t1);
-bool operator>(TermId t0, TermId t1);
-bool operator<=(TermId t0, TermId t1);
-bool operator>=(TermId t0, TermId t1);
+struct VariantId {
+	TermId term;
+	int var = -1;
+
+	auto operator<=>(const VariantId &) const = default;
+};
 
 //     wires, data      devices, behaviors
 // interface -> type, context -> func, struct

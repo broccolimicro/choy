@@ -98,13 +98,13 @@ B14  Variant insertion can create a self-cycle or independent roots
      On an empty Term, createVariant(Variant("d",1,0)) made variant zero
      its own child. The parent check uses the size after insertion.
      Source review shows that repeated default-parent insertions also
-     allow multiple roots. Project::save follows children from zero
+     allow multiple roots. Project::saveTerm follows children from zero
      without a visited set. Do not run that walk on a cyclic fixture.
      Audit source loaders before enforcing the single-root rule.
 
 B15  Term-level save hides individual export failures
      Add one generated variant with an unregistered dialect. Direct
-     Project::save on the variant returned false. Saving the term
+     Project::saveVariant returned false. Saving the term
      returned true because the traversal discards that result.
      Distinguish intentional source skips from missing writers before
      changing aggregate status. Writer callbacks currently return void.
@@ -126,7 +126,7 @@ Open investigations
 ===================
 
 B18  Same-dialect siblings can target the same output path
-     Source review of Project::save and Program::getPrototype. Two
+     Source review of Project::saveVariant and Program::getPrototype. Two
      generated leaves of one term using the same term-level writer
      receive the same path. Whether the second overwrites the first
      depends on the writer. Separate deliverable selection from retaining

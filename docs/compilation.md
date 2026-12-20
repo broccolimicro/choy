@@ -3,6 +3,9 @@
 A [Term](../bok/term.h) owns a vector of implementations. Each variant
 holds a definition, metadata, a parent index (`super`), child indices
 (`derived`) and a `fromSource` flag. New variants default to generated.
+Parent and child indices stay local to the term. Each entry in `Term::impl`
+uses a `VariantId` to select a variant of another term. Pass callbacks
+and rotation plans use the same pair.
 
 ## Follow an HSE graph into production rules
 
@@ -19,7 +22,7 @@ the host coordinates several operations through a single variant.
 4. When production rules are ready, append the result to the same term.
 
 ```cpp
-id.var = prgm.termAt(id).createVariant(bok::Variant("circ", pr, id.var));
+id.var = prgm.termAt(id.term).createVariant(bok::Variant("circ", pr, id.var));
 ```
 
 The incoming variant index becomes the new variant's parent.

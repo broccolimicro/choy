@@ -33,8 +33,7 @@ struct Filetype {
 	typedef void (*Parser)(Project &, Source &, string);
 	// Project &proj, Program &prgm, string path, parse::syntax *syntax, std::any data
 	typedef vector<TermId> (*Loader)(Project &, Program &, const Source &);
-	// Program &prgm, int modIdx, int termIdx
-	typedef void (*Writer)(fs::path, Project &, const Filetype &, const Program &, TermId id);
+	typedef void (*Writer)(fs::path, Project &, const Filetype &, const Program &, VariantId id);
 
 	string dialect;
 	string ext;
@@ -57,7 +56,7 @@ struct Filetype {
 
 struct Dialect {
 	typedef std::any (*Load)(const Decl &decl, const parse::syntax*, tokenizer*);
-	typedef std::vector<Prototype> (*Link)(const Project &, const Program &, TermId);
+	typedef std::vector<Prototype> (*Link)(const Project &, const Program &, VariantId);
 
 	string name;
 
@@ -143,7 +142,10 @@ struct Project : parse::registry {
 	bool read(Program &prgm, fs::path path, bool isSource=true);
 	bool load(Program &prgm);
 
-	bool save(Program &prgm, TermId id=TermId());
+	bool save(Program &prgm);
+	bool saveModule(Program &prgm, int mod);
+	bool saveTerm(Program &prgm, TermId term);
+	bool saveVariant(Program &prgm, VariantId id);
 
 	void setTech(string cmd);
 	void setTechLib(string path);

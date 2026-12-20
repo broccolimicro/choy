@@ -101,8 +101,9 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 - **Pending** An absent term uses -1.
 - **Pending** Modules list term IDs in declaration order.
 - **Pending** Each registered term records its owning module.
-- **Pending** VariantId pairs a term ID with a variant index local to that term.
-- **Pending** Module selections use explicit entry points separate from term IDs.
+- VariantId pairs a term ID with a variant index local to that term.
+- Term implementation links select a specific variant of the referenced term.
+- Module selections use explicit entry points separate from term IDs.
 - **Pending** Keep template definitions and concrete specializations as distinct registry entries.
 - **Pending** Give each specialization a distinct ID, subject to the open numeric built-in question.
 - **Pending** The chan interface is parameterized by the communicated data type.

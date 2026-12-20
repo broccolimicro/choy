@@ -108,7 +108,7 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
         from an absent receiver in findDecl. Check same-named types in two
         modules, built-ins, expansion and ID stability after registry growth.
 
-    [ ] 3. Separate variant and module selection from term identity.
+    [x] 3. Separate variant and module selection from term identity.
         Introduce VariantId for a term and its local variant index. Give
         module selections explicit entry points. Check parent, child and
         implementation links across terms with identical variant indices.

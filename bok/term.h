@@ -50,7 +50,7 @@ struct Term {
 	// Implements relationships between terms. If one term implements
 	// another, then their high-level behaviors should be equivalent within
 	// the valid set of environments.
-	vector<TermId> impl;
+	vector<VariantId> impl;
 
 	// TODO(edward.bingham) find a way to think about the valid set of
 	// environments. Right now, we just put a random source on every input

@@ -245,8 +245,8 @@ bool Program::termValid(TermId idx) const {
 	return modValid(idx) and idx.index >= 0 and idx.index < (int)mods[idx.mod].terms.size();
 }
 
-bool Program::varValid(TermId idx) const {
-	return termValid(idx) and idx.var >= 0 and idx.var < (int)mods[idx.mod].terms[idx.index].variants.size();
+bool Program::varValid(VariantId idx) const {
+	return termValid(idx.term) and idx.var >= 0 and idx.var < (int)termAt(idx.term).variants.size();
 }
 
 const Module &Program::modAt(int mod) const {
@@ -273,8 +273,8 @@ const Term &Program::termAt(TermId idx) const {
 	return mods[idx.mod].terms[idx.index];
 }
 
-const Variant &Program::varAt(TermId idx) const {
-	return mods[idx.mod].terms[idx.index].variants[idx.var];
+const Variant &Program::varAt(VariantId idx) const {
+	return termAt(idx.term).variants[idx.var];
 }
 
 Module &Program::modAt(TermId idx) {
@@ -285,8 +285,8 @@ Term &Program::termAt(TermId idx) {
 	return mods[idx.mod].terms[idx.index];
 }
 
-Variant &Program::varAt(TermId idx) {
-	return mods[idx.mod].terms[idx.index].variants[idx.var];
+Variant &Program::varAt(VariantId idx) {
+	return termAt(idx.term).variants[idx.var];
 }
 
 size_t Program::getArgsHash(Decl decl) const {

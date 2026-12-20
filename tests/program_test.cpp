@@ -255,3 +255,33 @@ TEST(ProgramTest, QualifiedFreeTermsHaveNoReceiver) {
 	EXPECT_EQ(prog.findTerms(fa), vector<TermId>{first});
 	EXPECT_EQ(prog.findTerms(fb), vector<TermId>{second});
 }
+
+TEST(ProgramIdentity, VariantIndicesAreLocalToTheirTerms) {
+	Program prog;
+	TermId a = prog.createTerm(prog.getModule("A"), Term("f", {}));
+	TermId b = prog.createTerm(prog.getModule("B"), Term("f", {}));
+	for (TermId term : {a, b}) {
+		prog.termAt(term).createVariant(Variant("source", term));
+		prog.termAt(term).createVariant(Variant("target", term, 0));
+	}
+	VariantId left{a, 1}, right{b, 1};
+	EXPECT_NE(left, right);
+	prog.termAt(a).impl.push_back(right);
+	prog.termAt(b).createVariant(Variant("extra", b, 1));
+
+	const Program &view = prog;
+	ASSERT_TRUE(view.varValid(left));
+	ASSERT_TRUE(view.varValid(right));
+	EXPECT_FALSE(view.varValid({a, 2}));
+	EXPECT_TRUE(view.varValid({b, 2}));
+	EXPECT_FALSE(view.varValid({a, -1}));
+	EXPECT_FALSE(view.varValid({}));
+	EXPECT_EQ(view.varAt(left).as<TermId>(), a);
+	EXPECT_EQ(view.varAt(view.termAt(a).impl.at(0)).as<TermId>(), b);
+	for (VariantId child : {left, right}) {
+		VariantId parent{child.term, view.varAt(child).super};
+		ASSERT_TRUE(view.varValid(parent));
+		EXPECT_EQ(view.varAt(parent).as<TermId>(), child.term);
+		EXPECT_EQ(view.varAt(parent).derived, vector<int>{child.var});
+	}
+}

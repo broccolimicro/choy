@@ -79,7 +79,7 @@ struct Program {
 	bool typeValid(int idx) const;
 	bool modValid(TermId idx) const;
 	bool termValid(TermId idx) const;
-	bool varValid(TermId idx) const;
+	bool varValid(VariantId idx) const;
 
 	// Returns a const reference to the type at the specified type ID
 	const Module &modAt(int mod) const;
@@ -92,12 +92,12 @@ struct Program {
 	// Returns a const reference to the term at the specified TermId
 	const Module &modAt(TermId idx) const;
 	const Term &termAt(TermId idx) const;
-	const Variant &varAt(TermId idx) const;
+	const Variant &varAt(VariantId idx) const;
 	
 	// Returns a mutable reference to the term at the specified TermId
 	Module &modAt(TermId idx);
 	Term &termAt(TermId idx);
-	Variant &varAt(TermId idx);
+	Variant &varAt(VariantId idx);
 
 	size_t getArgsHash(Decl decl) const;
 

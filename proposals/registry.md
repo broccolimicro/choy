@@ -15,10 +15,6 @@ module in declaration order and keep the owning module on each term.
 Use Program's creation and lookup functions throughout the migration.
 Audit callers that index module vectors directly.
 
-Before replacing TermId, separate module selections from term lookup.
-Use VariantId for a term and its local variant index. Arithmetic resolves
-the term and compilation selects an implementation.
-
 Append declarations throughout a compilation. Keep IDs across insertions
 and reacquire references afterward.
 

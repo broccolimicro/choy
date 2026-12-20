@@ -47,16 +47,16 @@ PassManager::~PassManager() {
 
 
 
-RotationPlan PassManager::planRotations(TermId id, Predicate target) {
+RotationPlan PassManager::planRotations(VariantId id, Predicate target) {
 	/*struct Frame {
-		TermId id;
+		VariantId id;
 		TermState state;
 		RotationPlan plan;
 		Predicate target;
 	};
 
 	std::vector<Frame> frames;
-	frames.push_back({id, state[id.mod][id.index], RotationPlan(), target});
+	frames.push_back({id, state[id.term.mod][id.term.index], RotationPlan(), target});
 	while (not frames.empty()) {
 		std::vector<Rotation> enabled;
 		for (size_t i = 0; i < rotations.size(); i++) {
@@ -85,7 +85,7 @@ bool PassManager::build() {
 	/*int index = (int)todo.size()-1;
 	while (index >= 0) {
 		for (index = (int)todo.size()-1; index >= 0; index--) {
-			TermId curr = todo[index];
+			VariantId curr = todo[index];
 
 			// TODO(edward.bingham) This just blindly applies passes
 			// until it can't. Instead I should compute the possible
