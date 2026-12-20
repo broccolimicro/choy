@@ -11,6 +11,9 @@ A new program starts without a global module. Calling `loadGlobalTypes`
 once installs the interfaces `wire`, `bool`, `ufixed`, `fixed` and `chan`.
 Subsequent calls return immediately while the global index is set.
 
+The following describes current behavior. [B02, B03 and B05](../BUGS)
+track differences from the [lookup rules](decisions.md#9-naming-and-storage).
+
 For `findType("", "wire", current)`, the global module takes precedence
 over a local type with the same name. An explicit module name restricts
 lookup to that module. Check `typeValid` before using `typeAt` on an

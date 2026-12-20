@@ -4,6 +4,10 @@ The [quick start](../README.md#quick-start) describes one handshake using two
 wires. A compiler also needs to know which process uses those wires, where
 its definition came from and how its implementations relate to each other.
 
+[Design decisions and invariants](decisions.md) is the authority for accepted
+rules. The guides describe current behavior. See [known discrepancies](../BUGS),
+[planned work](../TODO) and [open questions](../proposals/questions.md).
+
 1. [Architecture](architecture.md) follows a build from the command line to
    generated files and maps the responsibilities of the library and its host.
 2. [Design concepts](concepts.md) distinguishes a declaration, a term, a

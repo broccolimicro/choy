@@ -53,8 +53,17 @@ A filetype loader receives the project, program and source. For every
 returned term ID the project searches for loadable build artifacts.
 It queues each discovered path once per load and marks it as generated.
 The search checks existence. It does not establish freshness or a
-dependency order. The source explicitly calls out dependency ordering
-as unfinished.
+dependency order.
+
+The [planned loader](decisions.md#10-projects-and-persistence) first
+discovers declarations across modules, then resolves references, then
+constructs implementations in dependency order. If A instantiates B,
+the loader can read A first and still build B before A. This supports
+forward references while keeping recursive hardware instantiation illegal.
+
+The [persistence plan](decisions.md#10-projects-and-persistence) moves
+incremental storage to a local SQL database. The current build directory
+still serves both caching and delivery.
 
 ## Save generated variants
 

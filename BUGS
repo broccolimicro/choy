@@ -1,0 +1,139 @@
+Known issues in Bok
+===================
+
+Use docs/decisions.md for the rules and TODO for the work order.
+Paths are relative to lib/bok. IDs stay with the issue across reorderings.
+
+Evidence
+--------
+
+Run make tests && ./test with the dependencies in docs/development.md.
+The 14 existing tests passed in an isolated C++20 build. They cover
+program types, scopes and variable expansion. The examples below are
+manual reproductions, not assertions in that suite. Probes linked the
+isolated libbok.a and existing sibling archives. Source reviews and
+unresolved policy questions are identified separately.
+
+Names, prototypes and artifacts
+===============================
+
+B06  Prototype parsing reverses argument order
+     bok/proto.cpp, Prototype::parse. Construct m.f(a,b,c) and call
+     to_string(). Observed m.f(c,b,a). Expect m.f(a,b,c). Arguments are
+     appended right to left before hashing. Distinct types expose this
+     while the repeated fixed arguments in docs/program.md hide it.
+
+B07  Method parsing loses an unqualified receiver and method name
+     Prototype("T::f(a)").to_string() returns T(a). The no-module path
+     overwrites f with T. Expect receiver T and name f. The qualified
+     control m.T::f(a) survives. Source review also shows to_string()
+     omits the receiver when there is no argument list.
+
+B08  Prototype comparison ignores the term name
+     Prototype("f(a)") == Prototype("g(a)") returns true. The equality
+     operator compares module, receiver and arguments but skips name.
+     Distinct names must distinguish these terms. Keep partial lookup
+     and variant selection semantics separate from this example.
+
+B09  Demangling leaves the prefix separator on modules and receivers
+     Round-trip m.T::f(a) through mangle() and fromMangled(). Observed
+     module -m. With mangle(false) and default module m, observed receiver
+     -T. The decoder skips three characters of the four-character bok-
+     label. Check callers in bin/ckt/src/format in the enclosing checkout.
+
+B10  Remangling a decoded overload loses its argument hash
+     For p = Prototype("f(a)"), decode p.mangle(). The decoded argsHash
+     matches, but encoding again changes the name. Prototype::mangle
+     recomputes from the empty argument vector. The f() control round-trips.
+     Preserve the stored hash without claiming to recover the argument list.
+
+B11  Reusing a parser carries fields from the previous name
+     Parse g(b) on Prototype("m.f(a)@2"). Observed m.g(a,b)@2.
+     Previous arguments and variant survive. Typename::parse also appends
+     dimensions on reuse (source review). Distinguish a caller-supplied
+     default module from a module parsed out of the previous input.
+
+B12  Malformed textual names escape normal error handling
+     Prototype("f@bad") throws from stoi. Input f(a is accepted as f().
+     Typename::parse also uses unchecked stoi for dimensions. A malformed
+     request can terminate a caller or silently identify another overload.
+
+B13  Embedded parameters lose literal quotes and backslashes
+     In bok/params.cpp, round-trip a one-entry map through writeParams
+     and readParams. Both a"b and a\b became ab. A value containing a
+     space survived. The writer emits raw text inside double quotes and
+     common's splitArguments consumes quote and escape characters.
+
+Resolution and expansion
+========================
+
+B01  Expansion descends into a supported compound type
+     Register B and Leaf, where B contains Leaf child. Expanding B top
+     emitted top and top.child. Expect just top. VariableExpander::next
+     advances the emitted frame into its members. In tests/expand_test.cpp
+     register Branch and Leaf together and expect branch1, branch2 and
+     the independent leaf3 under rootVar. See decision 8.
+
+B02  Global names shadow local definitions
+     After loadGlobalTypes, create a local wire in module 1. Calling
+     findType("", "wire", 1) selected module 0. Expect module 1.
+     Program::findTerms also searches global first (source review).
+     Explicit global access must remain possible. See decision 9.
+
+B05  Prototype lookup loses the current module for local arguments
+     Define B and f(B) in module m. For q = Prototype("f(B)"),
+     findTerms(q,m) returned no matches. Passing findDecl(q,m) to the
+     declaration overload found one. In bok/program.cpp the prototype
+     overload omits m when resolving the declaration.
+
+B03  Ambiguous lookup selects the first matching term
+     Define f(B) and f(wire) in one module. Module::getTerm with a
+     name-only f query warned and returned index zero. Expect a compiler
+     error without selecting or modifying either candidate. See decision 9.
+
+Variants and export
+===================
+
+B14  Variant insertion can create a self-cycle or independent roots
+     On an empty Term, createVariant(Variant("d",1,0)) made variant zero
+     its own child. The parent check uses the size after insertion.
+     Source review shows that repeated default-parent insertions also
+     allow multiple roots. Project::save follows children from zero
+     without a visited set. Do not run that walk on a cyclic fixture.
+     Audit source loaders before enforcing the single-root rule.
+
+B15  Term-level save hides individual export failures
+     Add one generated variant with an unregistered dialect. Direct
+     Project::save on the variant returned false. Saving the term
+     returned true because the traversal discards that result.
+     Distinguish intentional source skips from missing writers before
+     changing aggregate status. Writer callbacks currently return void.
+
+Build and interface defects
+===========================
+
+B04  Planner entry points can return without a value
+     A clean build warns in bok/pass.cpp. planRotations has no return
+     and build falls through with valid inputs. Predicate::eval is
+     declared without a definition (source review). See docs/compilation.md.
+
+B16  Default Type leaves kind uninitialized
+     Source review of bok/type.cpp and bok/type.h. Type() assigns no
+     kind and print() reads it. The typeOf and interfaceOf factories
+     initialize it. Type::NONE is the available invalid sentinel.
+
+Open investigations
+===================
+
+B17  Undefined TypeId values compare equal but sort differently
+     Source review of bok/instance.cpp. For (0,-1) and (1,-1), equality
+     ignores the module while less-than orders by module. Determine if
+     module-only placeholders need distinct keys before changing either
+     comparison. No downstream failure established.
+
+B18  Same-dialect siblings can target the same output path
+     Source review of Project::save and Program::getPrototype. Two
+     generated leaves of one term using the same term-level writer
+     receive the same path. Whether the second overwrites the first
+     depends on the writer. Separate deliverable selection from retaining
+     every alternative in the future cache. See proposals/persistence.md.

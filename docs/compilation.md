@@ -58,5 +58,22 @@ The library's [pass API](../bok/pass.h) describes additional machinery.
 missing manager inputs. The planning and execution loops are commented
 out. `planRotations` has no return and `build` falls through for configured
 inputs. No definition of `Predicate::eval` appears in the library.
-The distinction between reductions and rotations, the meaning of each
-predicate and the role of cost in planning remain open.
+The [pass contracts](decisions.md#5-pass-contracts--pending) define the
+predicates. The [open questions](../proposals/questions.md) concern how
+to plan and recover from these operations.
+
+## Why the choice matters
+
+Analysis computes information. A rotation changes the representation
+within its dialect while preserving every design choice. A pass counts
+as a reduction if it changes dialects or narrows the design space.
+Selecting a state assignment can therefore be a reduction within HSE.
+
+Creating a variant depends on whether choices were lost. A mandatory
+translation that preserves every choice is a reduction, but the dialect
+change alone does not justify creating a new variant.
+
+The distinction matters when comparing alternatives. One implementation
+might save area while another improves latency. Metadata currently has
+only a scalar cost. The planned metric vector lets the compiler express
+both observations without deciding how to rank them.

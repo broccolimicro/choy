@@ -1,0 +1,174 @@
+Bok development tasks
+=====================
+
+See BUGS for reproductions, docs/decisions.md for accepted rules and
+proposals/README.md for design options. Preserve IDs when reordering.
+Keep regression tests enabled and pair each fix with the smallest case
+that demonstrates the failure. Run make tests && ./test after each batch.
+
+Active work
+===========
+
+Small, independently verifiable changes
+---------------------------------------
+
+[ ] B06  Preserve argument order before computing prototype hashes.
+    Test zero, one and three distinct argument types including an array.
+    Check parsed order, formatted output and the hash of the ordered list.
+
+[ ] B07  Preserve receiver and method names with and without a module.
+    Cover explicit arguments, name-only requests and variant suffixes.
+
+[ ] B08  Distinguish different names in prototype comparison.
+    Keep all other fields equal and check both operand orders.
+
+[ ] B01  Stop expansion at the first supported type.
+    Register both Branch and Leaf. Verify root and sibling traversal
+    alongside the existing single-registration tests.
+
+[ ] B16  Initialize default Type safely. Check NONE and both factories.
+
+[ ] B13  Escape embedded parameter values for the existing tokenizer.
+    Round-trip spaces, empty strings, quotes and literal backslashes.
+
+Parsing and persistent names
+----------------------------
+
+[ ] B11  Make repeated parses independent. Compare reused and fresh
+    objects for modules, receivers, arguments, dimensions and variants.
+    Preserve intentional constructor defaults.
+
+[ ] B12  Diagnose malformed names without exceptions or partial matches.
+    Cover missing delimiters, nonnumeric suffixes and integer overflow.
+
+[ ] B09  Strip the complete mangling label. Test free calls and methods
+    with explicit and default modules, plus unprefixed external names.
+
+[ ] B10  Preserve the hash when remangling an unresolved overload.
+    Compare zero and nonzero arity and two distinct argument orders.
+
+[ ] T01  Build stable name fixtures from existing artifacts. Check fresh
+    processes and different insertion orders. Audit platform dependence
+    and collision handling before changing the external format. Verify
+    the enclosing ckt loaders can still resolve existing names.
+
+Lookup and identity
+-------------------
+
+[ ] B05  Pass the current module through prototype resolution.
+    Compare both findTerms overloads on a local type and receiver.
+
+[ ] B02  Prefer local types and terms. Exercise local shadowing, global
+    fallback, explicit global selection and unrelated qualified modules.
+    Decide how to express global selection when the module name is empty.
+
+[ ] B03  Diagnose an ambiguous getTerm without mutating the program.
+    Audit callers for failure handling. Retain missing-declaration
+    creation and unique completion of incomplete declarations.
+
+[ ] B17  Investigate module-only TypeId semantics with ordered containers.
+    Compare equality, ordering and receiver matching before choosing a fix.
+
+Variant integrity and project I/O
+---------------------------------
+
+[ ] B14  Reject self-parenting and invalid parents before insertion.
+    Check unchanged ancestry after failure. Audit ckt loaders that append
+    roots and establish how to attach recovered definitions to one tree.
+
+[ ] B15  Specify export status for source skips and missing writers.
+    Check status at variant, term, module and program scope in a temporary
+    project with both writable and skipped definitions.
+
+[ ] B18  Record writer paths for sibling outputs at each consolidation
+    level. Decide how to select deliverables before changing filenames.
+
+[ ] T13  Exercise Project registration and import with test callbacks.
+    Verify parser and loader order, duplicate imports, source flags and
+    term, module and project artifact discovery without external tools.
+
+[ ] B04  Give unfinished planner calls defined failure behavior.
+    Test missing and configured inputs and link a Predicate::eval caller.
+    Keep the working host builder separate from planner experiments.
+
+Architecture work
+=================
+
+Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
+---------------------------------------------------------------------
+
+[ ] T02  Move term ownership to a flat index_vector behind Program accessors.
+    Preserve namespaces, module iteration and IDs across insertion.
+    Check two modules with identical local indices before migrating callers.
+
+[ ] T14  Implement arithmetic TypeSet directly on the registry after T02.
+    Test stable template specializations, overload selection, receivers,
+    member lookup, constant eligibility and ordered tuple outputs.
+    Compare numeric family IDs and encoding storage options in questions 8.
+
+[ ] T03  Expose the dialect's array capability. After B01, preserve arrays
+    for capable consumers and expand nested dimensions for wire consumers.
+
+[ ] T04  Record explicit dependencies while dialects own instance links.
+    Reject cyclic hardware with a path. Select different implementations
+    for two uses of one term and verify correspondence after flattening.
+
+[ ] T09  Discover declarations before resolving references and construct
+    dependencies first. Load A using B in both file orders. Distinguish
+    missing names, declared external terms and recursive instantiation.
+
+Verification and planning (proposals/refinement.md, proposals/passes.md)
+------------------------------------------------------------------------
+
+[ ] T05  Verify a finite handshake across two encodings by cosimulation.
+    Exercise a dropped request, extra acknowledgement and stall. Preserve
+    counterexample traces and distinguish incomplete exploration from proof.
+    Resolve environment assumptions and slack observability in questions 2.
+
+[ ] T06  Separate guarantees, analysis payloads and pass history.
+    Test absent properties, explicit inheritance and invalidation after
+    an edit. Keep ancestor behavior unchanged when adding an analysis.
+
+[ ] T15  Compare dialect callbacks with an INTERFACE for checkpointing.
+    Fail after editing shared data, metadata, terms and dependencies.
+    Verify rollback before attempting another alternative.
+
+[ ] T07  Plan prerequisites for one reduction after T04, T06 and T15.
+    Check guards, all child dependencies and action invalidations. Reuse
+    a valid analysis, escape a rotation cycle and handle a mandatory
+    dialect change that preserves choices. See questions 4–6.
+
+[ ] T16  Introduce a vector of metrics with units and objective directions.
+    Distinguish estimates from measurements and compare two complete
+    mappings including link costs. See proposals/search.md.
+
+[ ] T17  Compare constrained branch and bound with exhaustive enumeration
+    of the four two-adder choices. Include an infeasible target and poor
+    estimates. Verify heuristic ordering cannot prune the only legal choice.
+
+Persistence (proposals/persistence.md)
+--------------------------------------
+
+[ ] T08  Prototype a local SQL cache after T01 and T09. Recover two
+    alternatives and their parent links under fresh IDs. Invalidate
+    descendants after edits and compare cold and warm builds.
+
+[ ] T18  Test interrupted cache writes, incompatible versions and standalone
+    reimport through !bok metadata. Verify recovery without the database
+    before reserving build/ for deliverables.
+
+[ ] T12  Define bok.mod package metadata, revision pinning and offline
+    policy. Exercise Git vendoring into dep/ using a local fixture.
+
+Deferred work
+=============
+
+[ ] T10  Link custom encoding conversion terms once interfaces and casts
+    are available. Verify payloads and handshake behavior at each boundary.
+
+[ ] T11  Map communicating regions to heterogeneous backends. Reject
+    incompatible connections and compare complete transfer costs.
+
+[ ] T19  Evaluate learned policy and value guidance against T17 on unseen
+    designs under equal budgets. Keep legality and safe bounds independent
+    of predictions. See proposals/search.md.

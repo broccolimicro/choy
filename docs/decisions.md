@@ -1,0 +1,127 @@
+# Design decisions and invariants
+
+This is the single source of truth for Bok library design decisions.
+Record each accepted rule on one line. **Pending** marks agreed work still
+to implement or verify. A pending heading applies until the next heading.
+See [open questions](../proposals/questions.md) for unsettled choices and
+[BUGS](../BUGS) for observed discrepancies.
+
+## 1. Terms and identity
+
+- A term is the unit of behavioral identity for a function, process or method.
+- The implementation determines whether a term is a process or a function.
+- A process runs indefinitely and returns no data.
+- A function terminates and may return data.
+- A term may remain a declaration without an implementation.
+- Return types do not distinguish overloads.
+- Variants of one term may expose different physical interfaces for different encodings.
+- Compilation may introduce new terms through process decomposition.
+- **Pending** Module, receiver, name, template parameters and argument types determine term identity.
+- **Pending** Multiple return values form an anonymous tuple in declaration order.
+
+## 2. Variants and refinement
+
+- Each implemented term has one root variant.
+- Derivation currently forms a tree with one parent per non-root variant.
+- A variant with children may undergo further analysis but its behavior must remain unchanged.
+- A term implements another term by directional refinement.
+- Implementation requires matching declarations.
+- The validity of an environment depends on directional refinement between environments.
+- An implementation may introduce environmental assumptions subject to validation.
+- **Pending** Cosimulation must establish that lowering preserves the original behavior across the entire state space.
+
+## 3. Dialects
+
+- A dialect identifies one internal representation with a computational model and abstraction level.
+- A dialect may correspond to zero, one or several source languages.
+- Each dialect uses one concrete representation type.
+- Variants store dialect-specific definitions in `std::any`.
+- Bok keeps dialect definitions opaque wherever possible.
+- Each dialect owns its type system and symbol management.
+- CHP, GC and Flow share arithmetic for data-level typing.
+- CHP operates on data before state variable insertion.
+- HSE operates on wires after state variable insertion.
+- Guard semantics reflect the dialect's assumptions about state variable insertion.
+- The host registers dialects and filetypes.
+
+## 4. Design space — Pending
+
+- The design space contains all implementations satisfying the specification and current constraints.
+- A transformation that narrows the design space is a reduction.
+- Every dialect change is a reduction, even when all implementation choices remain available.
+- A reduction creates a new variant only when it narrows the available choices.
+- A reduction may stay within one dialect, as in state variable insertion.
+- A rotation preserves every implementation choice and stays within the current dialect.
+- Analysis is a separate pass category from rotation.
+- Independent regions of a term may undergo independent reductions.
+- The long-term target may combine timing models, encodings, logic families and backends.
+- Compilation is complete when the full system can be mapped to the requested backend infrastructure.
+
+## 5. Pass contracts — Pending
+
+- A pass operates on one term at a time.
+- The guard describes prerequisites on the selected variant.
+- The dependency predicate applies to every instantiated term.
+- The action describes guaranteed postconditions including invalidations.
+- Checkpoint before executing a pass because failure may leave partial changes.
+- Planning considers both available representations and desired results.
+- The initial search strategy is branch and bound with heuristic ordering.
+
+## 6. Metadata and objectives
+
+- An absent property is false.
+- The pass chooses what each derived variant inherits and what it invalidates.
+- **Pending** Track guarantees, analysis results and compilation history separately.
+- **Pending** Represent cost as a vector of real-valued metrics.
+- **Pending** Estimate costs when feasible without assuming accuracy or precision.
+
+## 7. Hierarchy and instantiation
+
+- Each dialect owns its instance relationships.
+- An instance references a term.
+- Different instances of one term may use different implementations.
+- Hardware instantiation must be acyclic.
+- Transformations may introduce, combine, remove or flatten instances.
+- Synthesis routines own correspondence across dialects through their linker interfaces.
+- Technology cells are ordinary terms in the technology module.
+- **Pending** Store explicit term dependencies in the program.
+- **Pending** Link incompatible encodings through an appropriate converter.
+- **Pending** Casts between custom encoding types call the appropriate conversion term.
+
+## 8. Types and arithmetic
+
+- A data type describes stored data and an interface describes supported behavior.
+- **Pending** Bok owns the concrete type and term registry and implements arithmetic's TypeSet directly.
+- **Pending** Program stores terms in a flat index_vector for arithmetic's integer term IDs.
+- **Pending** Keep template definitions and concrete specializations as distinct registry entries.
+- **Pending** Give each specialization a distinct ID, subject to the open numeric built-in question.
+- **Pending** The chan interface is parameterized by the communicated data type.
+- **Pending** Different protocols may implement chan and different encodings may implement fixed.
+- **Pending** Stop expansion at the most abstract type supported by the dialect.
+- **Pending** Expand array elements only when the dialect lacks array support.
+
+## 9. Naming and storage
+
+- Type, term and variant IDs remain stable for one compilation and may change on the next run.
+- Callers must allow insertion to invalidate pointers and references to program objects.
+- Mangled names must be stable across platforms and compiler versions.
+- An argument hash alone currently cannot establish identity.
+- **Pending** Ambiguous term resolution is a compiler error.
+- **Pending** Unqualified lookup prefers the current module over the global module.
+- **Pending** Callers can explicitly select the global module for built-ins.
+
+## 10. Projects and persistence
+
+- Technology selection currently applies to the whole program.
+- Loading a project automatically discovers generated implementations.
+- Generated artifacts are implementations that users may recover as source.
+- **Pending** Discover declarations across modules before resolving references.
+- **Pending** Construct implementations in dependency order after resolving references.
+- **Pending** Changes to an ancestor invalidate cached descendants.
+- **Pending** Preserve multiple implementations of the same term and dialect across runs.
+- **Pending** Keep the incremental cache and derivation links in a local SQL database.
+- **Pending** Reserve the build directory for deliverables once cache storage moves to SQL.
+- **Pending** Different parts of one program may run on communicating backends.
+- **Pending** Record external packages and dependencies in bok.mod.
+- **Pending** Fetch dependencies from Git into the vendor directory during compilation.
+- **Pending** Embedded !bok directives carry the information needed to relink imported artifacts.

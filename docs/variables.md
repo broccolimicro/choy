@@ -36,6 +36,8 @@ two branches and a final leaf. Each branch has two leaves.
 | `Leaf` | `rootVar.branch1.leaf1`, `rootVar.branch1.leaf2`, `rootVar.branch2.leaf1`, `rootVar.branch2.leaf2`, `rootVar.leaf3` |
 | None | No results |
 
+The current walk violates the [expansion rule](decisions.md#8-types-and-arithmetic)
+when both parent and child are registered. See [B01](../BUGS).
 Registration selects which nodes to emit. After emitting a compound
 node, the next search can still visit its children. Registering both
 a parent and a child can therefore yield both. The registry does not
