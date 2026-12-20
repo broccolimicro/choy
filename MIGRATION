@@ -1,0 +1,23 @@
+Declaration management
+======================
+
+Move createType, createTerm, getTerm, findType and findTerms calls from
+Module to Program. Pass the module index first. These overloads search
+only that module. Use a valid module index.
+
+    Before    int i = prog.mods[m].createType(type);
+    After     TypeId id = prog.createType(m, type);
+
+    Before    int i = prog.mods[m].getTerm(decl);
+    After     TermId id = prog.getTerm(m, decl);
+
+findTerms now returns vector<TermId> for a module lookup. Use typeAt(id)
+or termAt(id) directly. Remove wrappers that rebuild IDs from local indices.
+
+In both wire lookups in bin/ckt/src/format/spice.cpp, replace
+
+    bok::TypeId wireType(prgm.global, prgm.mods[prgm.global].findType("wire"));
+
+with
+
+    bok::TypeId wireType = prgm.findType(prgm.global, "wire");

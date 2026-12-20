@@ -9,16 +9,18 @@ vector. Arithmetic expects an integer from `TypeSet::resolveTerm` that it
 can later pass to `termInputs`, `termOutputs` and the execution interface.
 A module-relative index can identify unrelated terms in different modules.
 
-The agreed direction is a flat `index_vector` of terms in Program and a
-direct implementation of arithmetic's `TypeSet`. Keep the module as the
-namespace. One migration option is to store a module's term IDs in
-declaration order and index overload candidates by name. This keeps one
-owner for term bodies and preserves module traversal. It adds an indirect
-lookup and requires auditing callers that directly index `Module::terms`.
+Move types first, then terms. Each registry owns the definitions and
+each module lists its IDs in declaration order. Keep the owning module
+on each definition so qualified names can be recovered directly.
+Use Program's creation and lookup functions throughout the migration.
+Audit callers that index module vectors directly.
 
-Keep IDs across insertion and reacquire references afterward. A map of
-individually allocated terms would offer stronger reference stability
-than callers require. Deletion and slot reuse remain open.
+Before replacing TermId, separate module selections from term lookup.
+Use VariantId for a term and its local variant index. Arithmetic resolves
+the term and compilation selects an implementation.
+
+Append declarations throughout a compilation. Keep IDs across insertions
+and reacquire references afterward.
 
 ## Follow a template call
 

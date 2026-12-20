@@ -87,7 +87,7 @@ B05  Prototype lookup loses the current module for local arguments
      overload omits m when resolving the declaration.
 
 B03  Ambiguous lookup selects the first matching term
-     Define f(B) and f(wire) in one module. Module::getTerm with a
+     Define f(B) and f(wire) in one module. Program::getTerm with a
      name-only f query warned and returned index zero. Expect a compiler
      error without selecting or modifying either candidate. See decision 9.
 

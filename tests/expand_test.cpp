@@ -10,24 +10,23 @@ Program createNestedTypesProgram() {
 
 	// Create a module
 	int modIdx = prog.getModule("TestModule");
-	Module &mod = prog.mods[modIdx];
 
 	// Create a leaf type (no members)
 	Type leafType = Type::typeOf("Leaf");
-	int leafIdx = mod.createType(leafType);
+	TypeId leafIdx = prog.createType(modIdx, leafType);
 
 	// Create a branch type with leaf members
 	Type branchType = Type::typeOf("Branch");
-	branchType.members.push_back(Instance(TypeId(modIdx, leafIdx), "leaf1"));
-	branchType.members.push_back(Instance(TypeId(modIdx, leafIdx), "leaf2"));
-	int branchIdx = mod.createType(branchType);
+	branchType.members.push_back(Instance(leafIdx, "leaf1"));
+	branchType.members.push_back(Instance(leafIdx, "leaf2"));
+	TypeId branchIdx = prog.createType(modIdx, branchType);
 
 	// Create a root type with branch and leaf members
 	Type rootType = Type::typeOf("Root");
-	rootType.members.push_back(Instance(TypeId(modIdx, branchIdx), "branch1"));
-	rootType.members.push_back(Instance(TypeId(modIdx, branchIdx), "branch2"));
-	rootType.members.push_back(Instance(TypeId(modIdx, leafIdx), "leaf3"));
-	mod.createType(rootType);
+	rootType.members.push_back(Instance(branchIdx, "branch1"));
+	rootType.members.push_back(Instance(branchIdx, "branch2"));
+	rootType.members.push_back(Instance(leafIdx, "leaf3"));
+	prog.createType(modIdx, rootType);
 
 	return prog;
 }

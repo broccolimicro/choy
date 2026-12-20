@@ -9,50 +9,6 @@ Module::Module() {
 Module::~Module() {
 }
 
-int Module::getTerm(Decl decl) {
-	vector<int> ids = findTerms(decl);
-	if (ids.empty()) {
-		ids.push_back(createTerm(decl));
-	} else if (ids.size() > 1u) {
-		warning("", "ambiguous term names", __FILE__, __LINE__);
-	}
-
-	if (not terms[ids[0]].decl.qualified and decl.qualified) {
-		terms[ids[0]].decl = decl;
-	}
-
-	return ids[0];
-}
-
-int Module::createTerm(Term term) {
-	terms.push_back(term);
-	return (int)terms.size()-1;
-}
-
-int Module::createType(Type type) {
-	types.push_back(type);
-	return (int)types.size()-1;
-}
-
-int Module::findType(string name) const {
-	for (int i = 0; i < (int)types.size(); i++) {
-		if (types[i].name == name) {
-			return i;
-		}
-	}
-	return -1;
-}
-
-vector<int> Module::findTerms(Decl decl) const {
-	vector<int> result;
-	for (int i = 0; i < (int)terms.size(); i++) {
-		if (terms[i].decl == decl) {
-			result.push_back(i);
-		}
-	}
-	return result;
-}
-
 void Module::print() const {
 	printf("module %s {\n", name.c_str());
 	for (int i = 0; i < (int)types.size(); i++) {
@@ -95,6 +51,33 @@ int Program::getModule(string name) {
 	return result;
 }
 
+TypeId Program::createType(int mod, Type type) {
+	auto &types = mods[mod].types;
+	types.push_back(type);
+	return TypeId(mod, (int)types.size()-1);
+}
+
+TypeId Program::findType(int mod, const string &name) const {
+	const auto &types = mods[mod].types;
+	for (int i = 0; i < (int)types.size(); i++) {
+		if (types[i].name == name) {
+			return TypeId(mod, i);
+		}
+	}
+	return TypeId(mod, -1);
+}
+
+vector<TermId> Program::findTerms(int mod, const Decl &decl) const {
+	vector<TermId> result;
+	const auto &terms = mods[mod].terms;
+	for (int i = 0; i < (int)terms.size(); i++) {
+		if (terms[i].decl == decl) {
+			result.emplace_back(mod, i);
+		}
+	}
+	return result;
+}
+
 TypeId Program::findType(string mod, string name, int index) const {
 	if (name.empty()) {
 		return TypeId(index, -1);
@@ -106,13 +89,11 @@ TypeId Program::findType(string mod, string name, int index) const {
 		// 2. Then check the current module (specified by 'index')
 		TypeId result;
 		if (global >= 0) {
-			result.mod = global;
-			result.index = mods[global].findType(name);
+			result = findType(global, name);
 		}
 
 		if (not result.defined() and index >= 0) {
-			result.mod = index;
-			result.index = mods[index].findType(name);
+			result = findType(index, name);
 		}
 
 		return result;
@@ -122,7 +103,7 @@ TypeId Program::findType(string mod, string name, int index) const {
 	// module
 	index = findModule(mod);
 	if (index >= 0) {
-		return TypeId(index, mods[index].findType(name));
+		return findType(index, name);
 	}
 	return TypeId();
 }
@@ -166,24 +147,18 @@ vector<TermId> Program::findTerms(std::string mod, Decl decl, int index) const {
 	if (mod.empty()) {
 		// Then this is in the global namespace
 		if (global >= 0) {
-			for (int term : mods[global].findTerms(decl)) {
-				result.push_back(TermId(global, term));
-			}
+			result = findTerms(global, decl);
 		}
 
 		if (result.empty() and index >= 0) {
-			for (int term : mods[index].findTerms(decl)) {
-				result.push_back(TermId(index, term));
-			}
+			result = findTerms(index, decl);
 		}
 		return result;
 	}
 
 	index = findModule(mod);
 	if (index >= 0) {
-		for (int term : mods[index].findTerms(decl)) {
-			result.push_back(TermId(index, term));
-		}
+		result = findTerms(index, decl);
 	}
 	return result;
 }
@@ -340,7 +315,19 @@ TermId Program::getTerm(int mod, Decl decl) {
 		decl.argsHash = getArgsHash(decl);
 		decl.hashed = true;
 	}
-	return TermId(mod, mods[mod].getTerm(decl));
+	auto ids = findTerms(mod, decl);
+	if (ids.empty()) {
+		return createTerm(mod, decl);
+	}
+	if (ids.size() > 1u) {
+		warning("", "ambiguous term names", __FILE__, __LINE__);
+	}
+
+	auto &existing = termAt(ids.front()).decl;
+	if (not existing.qualified and decl.qualified) {
+		existing = decl;
+	}
+	return ids.front();
 }
 
 TermId Program::createTerm(int mod, Term term) {
@@ -348,7 +335,9 @@ TermId Program::createTerm(int mod, Term term) {
 		term.decl.argsHash = getArgsHash(term.decl);
 		term.decl.hashed = true;
 	}
-	return TermId(mod, mods[mod].createTerm(term));
+	auto &terms = mods[mod].terms;
+	terms.push_back(term);
+	return TermId(mod, (int)terms.size()-1);
 }
 
 void Program::print(TermId id) const {
@@ -457,17 +446,10 @@ void loadGlobalTypes(Program &prgm) {
 	if (prgm.global >= 0) {
 		return;
 	}
-	Module glob;
-	// The global module contains fundamental interfaces that form
-	// the base of the type system. These are kept in the global scope
-	// so they are accessible from all modules.
-	glob.types.push_back(Type::interfaceOf("wire"));    // Wire interface
-	glob.types.push_back(Type::interfaceOf("bool"));    // Boolean interface
-	glob.types.push_back(Type::interfaceOf("ufixed"));  // Unsigned fixed-point number interface
-	glob.types.push_back(Type::interfaceOf("fixed"));   // Fixed-point number interface
-	glob.types.push_back(Type::interfaceOf("chan"));    // Channel interface for communication
-	prgm.mods.push_back(glob);
-	prgm.global = (int)prgm.mods.size()-1;
+	prgm.global = prgm.pushModule("");
+	for (const char *name : {"wire", "bool", "ufixed", "fixed", "chan"}) {
+		prgm.createType(prgm.global, Type::interfaceOf(name));
+	}
 }
 
 }

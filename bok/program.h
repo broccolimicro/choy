@@ -24,22 +24,6 @@ struct Module {
 	Module();
 	~Module();
 
-	int getTerm(Decl decl);
-	// Creates a new term (function/process) in this module
-	// Returns the index of the newly created term
-	int createTerm(Term term);
-	
-	// Creates a new type in this module
-	// Returns the index of the newly created type
-	int createType(Type type);
-
-	// Finds a type by its name
-	// Returns the index of the type, or -1 if not found
-	int findType(string name) const;
-
-	// Finds a term by its prototype declaration
-	vector<int> findTerms(Decl decl) const;
-
 	// Prints the module contents for debugging
 	void print() const;
 };
@@ -59,6 +43,13 @@ struct Program {
 	// Creates a new module with the given name
 	// Returns the index of the newly created module
 	int getModule(string name);
+
+	// These operations use only the specified module, without global fallback.
+	TypeId createType(int mod, Type type);
+	TermId createTerm(int mod, Term term);
+	TypeId findType(int mod, const string &name) const;
+	vector<TermId> findTerms(int mod, const Decl &decl) const;
+	TermId getTerm(int mod, Decl decl);
 
 	// Finds a type across all modules by its qualified name
 	// First searches in the global module, then in the module at 'index'
@@ -110,8 +101,6 @@ struct Program {
 	Variant &varAt(TermId idx);
 
 	size_t getArgsHash(Decl decl) const;
-	TermId getTerm(int mod, Decl decl);
-	TermId createTerm(int mod, Term term);
 
 	// Prints the program contents for debugging
 	void print(TermId id) const;

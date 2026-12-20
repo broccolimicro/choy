@@ -14,12 +14,12 @@ Program createTestProgram() {
 	// Add types to Mod1
 	Type type1 = Type::typeOf("Type1");
 	Type type2 = Type::typeOf("Type2");
-	prog.mods[mod1].createType(type1);
-	prog.mods[mod1].createType(type2);
+	prog.createType(mod1, type1);
+	prog.createType(mod1, type2);
 
 	// Add types to Mod2
 	Type type3 = Type::typeOf("Type3");
-	prog.mods[mod2].createType(type3);
+	prog.createType(mod2, type3);
 
 	// Load global types
 	loadGlobalTypes(prog);
@@ -39,17 +39,17 @@ TEST(ProgramTest, TypeCreation) {
 	Type interfaceType = Type::interfaceOf("InterfaceType");
 
 	// Add types to the module
-	int typeIdx1 = prog.mods[modIdx].createType(regularType);
-	int typeIdx2 = prog.mods[modIdx].createType(interfaceType);
+	TypeId typeIdx1 = prog.createType(modIdx, regularType);
+	TypeId typeIdx2 = prog.createType(modIdx, interfaceType);
 
 	// Verify types were added correctly
-	EXPECT_EQ(typeIdx1, 0);
-	EXPECT_EQ(typeIdx2, 1);
+	EXPECT_EQ(typeIdx1, TypeId(modIdx, 0));
+	EXPECT_EQ(typeIdx2, TypeId(modIdx, 1));
 	EXPECT_EQ(prog.mods[modIdx].types.size(), 2u);
-	EXPECT_EQ(prog.mods[modIdx].types[typeIdx1].name, "RegularType");
-	EXPECT_EQ(prog.mods[modIdx].types[typeIdx2].name, "InterfaceType");
-	EXPECT_EQ(prog.mods[modIdx].types[typeIdx1].kind, Type::TYPE);
-	EXPECT_EQ(prog.mods[modIdx].types[typeIdx2].kind, Type::INTERFACE);
+	EXPECT_EQ(prog.typeAt(typeIdx1).name, "RegularType");
+	EXPECT_EQ(prog.typeAt(typeIdx2).name, "InterfaceType");
+	EXPECT_EQ(prog.typeAt(typeIdx1).kind, Type::TYPE);
+	EXPECT_EQ(prog.typeAt(typeIdx2).kind, Type::INTERFACE);
 }
 
 // Test global types
@@ -154,4 +154,46 @@ TEST(ProgramTest, TypeAccess) {
 
 	// Verify the modification
 	EXPECT_EQ(prog.mods[typeId.mod].types[typeId.index].name, "ModifiedType");
-} 
+}
+
+TEST(ProgramTest, ModuleLookupStaysLocal) {
+	Program prog;
+	loadGlobalTypes(prog);
+	int a = prog.getModule("a");
+	int b = prog.getModule("b");
+	EXPECT_FALSE(prog.findType(a, "wire").defined());
+	TypeId x = prog.createType(a, Type::typeOf("Word"));
+	TypeId y = prog.createType(b, Type::typeOf("Word"));
+	EXPECT_NE(x, y);
+	EXPECT_EQ(prog.findType(a, "Word"), x);
+	EXPECT_EQ(prog.findType(b, "Word"), y);
+
+	Decl f("f", {Instance(x, "arg")});
+	EXPECT_TRUE(prog.findTerms(a, f).empty());
+	TermId first = prog.createTerm(a, f);
+	TermId other = prog.getTerm(b, f);
+	EXPECT_NE(first, other);
+	EXPECT_EQ(prog.getTerm(a, f), first);
+	EXPECT_TRUE(prog.termAt(first).decl.hashed);
+	EXPECT_EQ(prog.findTerms(b, f), vector<TermId>{other});
+
+	TermId second = prog.getTerm(a, Decl("f", {Instance(y, "arg")}));
+	Decl query;
+	query.name = "f";
+	query.qualified = false;
+	EXPECT_EQ(prog.findTerms(a, query), (vector<TermId>{first, second}));
+}
+
+TEST(ProgramTest, GetTermCompletesExistingDeclaration) {
+	Program prog;
+	int mod = prog.getModule("m");
+	Decl partial;
+	partial.name = "f";
+	partial.qualified = false;
+	TermId id = prog.getTerm(mod, partial);
+	Decl complete("f", {});
+	EXPECT_EQ(prog.getTerm(mod, complete), id);
+	EXPECT_TRUE(prog.termAt(id).decl.qualified);
+	EXPECT_TRUE(prog.termAt(id).decl.hashed);
+	EXPECT_EQ(prog.findTerms(mod, complete), vector<TermId>{id});
+}

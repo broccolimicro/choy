@@ -97,7 +97,9 @@ Architecture work
 Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
 ---------------------------------------------------------------------
 
-[ ] T02  Move term ownership to a flat index_vector behind Program accessors.
+[ ] T02  Flatten type storage and replace TypeId with an integer.
+    Separate variant and module selection before flattening term storage.
+    Replace TermId with an integer and audit traversal, passes and I/O.
     Preserve namespaces, module iteration and IDs across insertion.
     Check two modules with identical local indices before migrating callers.
 

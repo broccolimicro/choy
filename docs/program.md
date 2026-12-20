@@ -49,7 +49,12 @@ ordered types and array dimensions. Argument names and return types do
 not distinguish overloads. Otherwise, two available hashes must match.
 With less information, several declarations can match the same query.
 
-Use `findTerms` to inspect all candidates. [Module::getTerm](../bok/program.cpp)
+Use `Program::createType(mod, type)` and `Program::createTerm(mod, term)`
+to append declarations. Both return complete IDs. The integer-module
+overloads of `findType` and `findTerms` search only that module. For example,
+`prog.findType(prog.global, "wire")` looks up the built-in directly.
+
+Use `findTerms` to inspect all candidates. [Program::getTerm](../bok/program.cpp)
 creates a missing term, warns and takes the first of multiple matches,
 and can replace an incomplete declaration with a qualified one.
 Similarly, `getModule` creates a missing namespace and `findModule` only searches.

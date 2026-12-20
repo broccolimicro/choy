@@ -49,7 +49,6 @@ second mutable copy on Type. Physical encoding remains a lowering concern.
 
 ## 9. Storage
 
-- 9.3 Is deletion during compilation needed, and how would live IDs be protected?
 - 9.5 How can a mangled argument hash support reliable lookup without requiring all declarations up front?
 
 ## 10. Persistence
