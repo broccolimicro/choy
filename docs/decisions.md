@@ -100,6 +100,7 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 - Each registered type records its owning module.
 - Program stores terms in an append-only index_vector with program-wide integer IDs.
 - An absent term uses -1.
+- Global term traversal follows registration order.
 - Modules list term IDs in declaration order.
 - Each registered term records its owning module.
 - VariantId pairs a term ID with a variant index local to that term.

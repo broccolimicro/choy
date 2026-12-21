@@ -1,7 +1,5 @@
 #include "program.h"
 
-#include <algorithm>
-
 namespace bok {
 
 Module::Module() {
@@ -171,8 +169,8 @@ int Program::getTerm(Prototype proto, int index) {
 Typename Program::getTypename(int idx, std::vector<int> size) const {
 	Typename result;
 	if (typeValid(idx)) {
-		result.mod = mods[typeAt(idx).mod].name;
-		result.name = typeAt(idx).name;
+		result.mod = mods[types[idx].mod].name;
+		result.name = types[idx].name;
 	}
 	result.size = size;
 	return result;
@@ -187,7 +185,7 @@ Prototype Program::getPrototype(const Decl &decl, std::string mod) const {
 	result.mod = mod;
 	result.name = decl.name;
 	if (typeValid(decl.recv)) {
-		result.recv = typeAt(decl.recv).name;
+		result.recv = types[decl.recv].name;
 	}
 	for (auto i = decl.args.begin(); i != decl.args.end(); i++) {
 		result.args.push_back(getTypename(*i));
@@ -202,40 +200,8 @@ Prototype Program::getPrototype(int idx) const {
 	if (not termValid(idx)) {
 		return Prototype();
 	}
-	const auto &term = termAt(idx);
-	return getPrototype(term.decl, modAt(term.mod).name);
-}
-
-int Program::begin() const {
-	for (const auto &mod : mods) {
-		if (not mod.terms.empty()) {
-			return mod.terms.front();
-		}
-	}
-	return end();
-}
-
-int Program::next(int idx) const {
-	if (not termValid(idx)) {
-		return end();
-	}
-	int mod = termAt(idx).mod;
-	// Append-only registration keeps each module's IDs in increasing order.
-	const auto &ids = mods[mod].terms;
-	auto next = std::upper_bound(ids.begin(), ids.end(), idx);
-	if (next != ids.end()) {
-		return *next;
-	}
-	for (++mod; mod < (int)mods.size(); mod++) {
-		if (not mods[mod].terms.empty()) {
-			return mods[mod].terms.front();
-		}
-	}
-	return end();
-}
-
-int Program::end() const {
-	return -1;
+	const auto &term = terms[idx];
+	return getPrototype(term.decl, mods[term.mod].name);
 }
 
 bool Program::modValid(int mod) const {
@@ -251,39 +217,15 @@ bool Program::termValid(int idx) const {
 }
 
 bool Program::varValid(VariantId idx) const {
-	return termValid(idx.term) and idx.var >= 0 and idx.var < (int)termAt(idx.term).variants.size();
-}
-
-const Module &Program::modAt(int mod) const {
-	return mods[mod];
-}
-
-const Type &Program::typeAt(int idx) const {
-	return types[idx];
-}
-
-Module &Program::modAt(int mod) {
-	return mods[mod];
-}
-
-Type &Program::typeAt(int idx) {
-	return types[idx];
-}
-
-const Term &Program::termAt(int idx) const {
-	return terms[idx];
+	return termValid(idx.term) and idx.var >= 0 and idx.var < (int)terms[idx.term].variants.size();
 }
 
 const Variant &Program::varAt(VariantId idx) const {
-	return termAt(idx.term).variants[idx.var];
-}
-
-Term &Program::termAt(int idx) {
-	return terms[idx];
+	return terms[idx.term].variants[idx.var];
 }
 
 Variant &Program::varAt(VariantId idx) {
-	return termAt(idx.term).variants[idx.var];
+	return terms[idx.term].variants[idx.var];
 }
 
 size_t Program::getArgsHash(Decl decl) const {
@@ -307,7 +249,7 @@ int Program::getTerm(int mod, Decl decl) {
 		warning("", "ambiguous term names", __FILE__, __LINE__);
 	}
 
-	auto &existing = termAt(ids.front()).decl;
+	auto &existing = terms[ids.front()].decl;
 	if (not existing.qualified and decl.qualified) {
 		existing = decl;
 	}
@@ -336,7 +278,7 @@ void Program::printTerm(int id) const {
 void Program::printType(int id) const {
 	std::string result = "void";
 	if (typeValid(id)) {
-		result = typeAt(id).name;
+		result = types[id].name;
 	}
 	printf("%s", result.c_str());
 }
@@ -413,10 +355,10 @@ void Program::print(const Term &term) const {
 void Program::print(const Module &mod) const {
 	printf("module %s {\n", mod.name.c_str());
 	for (int i = 0; i < (int)mod.types.size(); i++) {
-		print(typeAt(mod.types[i]));
+		print(types[mod.types[i]]);
 	}
 	for (int i = 0; i < (int)mod.terms.size(); i++) {
-		print(termAt(mod.terms[i]));
+		print(terms[mod.terms[i]]);
 	}
 	printf("}\n");
 }

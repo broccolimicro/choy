@@ -31,7 +31,7 @@ void VariableExpander::search() {
 				return;
 			}
 			++stack.back().index;
-		} if (stack.back().index >= (int)prgm.typeAt(type).members.size()) {
+		} if (stack.back().index >= (int)prgm.types[type].members.size()) {
 			// Processed all members of this type - backtrack
 			stack.pop_back();
 			if (not stack.empty()) {
@@ -39,7 +39,7 @@ void VariableExpander::search() {
 			}
 		} else {
 			// Explore the next member of this type
-			stack.push_back({prgm.typeAt(type).members[stack.back().index], -1});
+			stack.push_back({prgm.types[type].members[stack.back().index], -1});
 		}
 	}
 }

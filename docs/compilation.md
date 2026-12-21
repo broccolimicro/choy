@@ -22,7 +22,7 @@ the host coordinates several operations through a single variant.
 4. When production rules are ready, append the result to the same term.
 
 ```cpp
-id.var = prgm.termAt(id.term).createVariant(bok::Variant("circ", pr, id.var));
+id.var = prgm.terms[id.term].createVariant(bok::Variant("circ", pr, id.var));
 ```
 
 The incoming variant index becomes the new variant's parent.

@@ -16,7 +16,7 @@ track differences from the [lookup rules](decisions.md#9-naming-and-storage).
 
 For `findType("", "wire", current)`, the global module takes precedence
 over a local type with the same name. An explicit module name restricts
-lookup to that module. Check `typeValid` before using `typeAt` on an
+lookup to that module. Check `typeValid` before indexing `types` on an
 untrusted result.
 
 [Type](../bok/type.h) stores a name, a kind, member instances and method
@@ -70,17 +70,32 @@ Similarly, `getModule` creates a missing namespace and `findModule` only searche
 
 Program owns separate append-only registries for types and terms. Each
 module lists their IDs in declaration order. For example, the first term
-in module `m` is `termAt(modAt(m).terms.front())` when the list is nonempty.
-Use `typeAt(t).mod` or `termAt(id).mod` to recover the owning module.
+in module `m` is `terms[mods[m].terms.front()]` when the list is nonempty.
+Use `types[t].mod` or `terms[id].mod` to recover the owning module.
 A qualified free function still has `recv == -1`. Its prototype selects
 the namespace independently of the receiver.
 
-A missing ID uses -1. Zero is valid in every registry. Use `begin()`,
-`next(id)` and `end()` to walk terms in module order, skipping empty
-modules. Interleaved registrations can make consecutive IDs belong to
-different modules.
+A missing ID uses -1. Zero is valid in every registry. Validate external
+IDs with `modValid`, `typeValid`, `termValid` or `varValid`. Use `varAt`
+to follow a term ID and its local variant index together.
+
+## Walk the registry
+
+Iterate `prog.terms` directly for registration order across all modules.
+If registration alternates between A, B and A, a global walk visits A's
+first term, B's first term and then A's second term. A module walk follows
+that module's own declaration order.
+
+```cpp
+for (const auto &term : prog.terms) {
+    prog.print(term);
+}
+
+for (int id : prog.mods[m].terms) {
+    prog.print(prog.terms[id]);
+}
+```
 
 An index belongs to a particular program. Appending entries preserves
-existing indices but can invalidate references into a vector. Reacquire
-references through `modAt`, `typeAt`, `termAt` or `varAt` after growth.
-Reordering or removing entries can change what a stored ID denotes.
+existing IDs but can invalidate references. Keep IDs across registration
+and look up the objects again afterward.

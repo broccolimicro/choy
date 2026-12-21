@@ -119,10 +119,10 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
         Verify overloads and same-named terms in different modules still
         select the original bodies and variants after insertion.
 
-    [ ] 5. Simplify traversal and remove redundant accessors.
+    [x] 5. Simplify traversal and remove redundant accessors.
         Interleave registrations across modules, including an empty module.
-        Check that global traversal visits every declaration once and each
-        module retains its own declaration order.
+        Check that global traversal visits each term once in registration
+        order and each module retains its own declaration order.
 
     [ ] 6. Audit project and pass interfaces and their bin/ckt callers.
         Verify loading, saving, linking and pass selection target the intended

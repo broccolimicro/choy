@@ -342,7 +342,7 @@ bool Project::saveVariant(Program &prgm, VariantId id) {
 		return false;
 	}
 
-	int mod = prgm.termAt(id.term).mod;
+	int mod = prgm.terms[id.term].mod;
 	if (filetype->level == Filetype::PROJECT) {
 		fs::path emitDir = rootDir / BUILD / rootpathFromModule(modName);
 		std::filesystem::create_directories(emitDir.string());
@@ -350,14 +350,14 @@ bool Project::saveVariant(Program &prgm, VariantId id) {
 		string filename = "project." + filetype->ext;
 		filetype->write((emitDir / filename).string(), *this, *filetype, prgm, id);
 	} else if (filetype->level == Filetype::MODULE) {
-		fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.modAt(mod).name);
+		fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.mods[mod].name);
 		std::filesystem::create_directories(emitDir.string());
 
 		string filename = "module." + filetype->ext;
 		filetype->write((emitDir / filename).string(), *this, *filetype, prgm, id);
 
 	} else {
-		fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.modAt(mod).name);
+		fs::path emitDir = rootDir / BUILD / rootpathFromModule(prgm.mods[mod].name);
 		std::filesystem::create_directories(emitDir.string());
 
 		string filename = prgm.getPrototype(id.term).mangle(false) + "." + filetype->ext;
@@ -370,7 +370,7 @@ bool Project::saveTerm(Program &prgm, int termId) {
 	if (not prgm.termValid(termId)) {
 		return false;
 	}
-	auto &term = prgm.termAt(termId);
+	auto &term = prgm.terms[termId];
 	if (term.variants.empty()) {
 		return false;
 	}
@@ -411,7 +411,7 @@ bool Project::saveModule(Program &prgm, int mod) {
 		return false;
 	}
 	bool result = true;
-	for (int id : prgm.modAt(mod).terms) {
+	for (int id : prgm.mods[mod].terms) {
 		if (not saveTerm(prgm, id)) {
 			result = false;
 		}
@@ -422,7 +422,7 @@ bool Project::saveModule(Program &prgm, int mod) {
 bool Project::save(Program &prgm) {
 	bool result = true;
 	for (int mod = 0; mod < (int)prgm.mods.size(); mod++) {
-		if (not prgm.modAt(mod).isTech and not saveModule(prgm, mod)) {
+		if (not prgm.mods[mod].isTech and not saveModule(prgm, mod)) {
 			result = false;
 		}
 	}

@@ -72,23 +72,13 @@ struct Program {
 	Prototype getPrototype(const Decl &decl, std::string mod="") const;
 	Prototype getPrototype(int idx) const;
 
-	int begin() const;
-	int next(int idx) const;
-	int end() const;
-
 	bool modValid(int mod) const;
 	bool typeValid(int idx) const;
 	bool termValid(int idx) const;
 	bool varValid(VariantId idx) const;
 
-	const Module &modAt(int mod) const;
-	const Type &typeAt(int idx) const;
-	const Term &termAt(int idx) const;
 	const Variant &varAt(VariantId idx) const;
 
-	Module &modAt(int mod);
-	Type &typeAt(int idx);
-	Term &termAt(int idx);
 	Variant &varAt(VariantId idx);
 
 	size_t getArgsHash(Decl decl) const;

@@ -12,9 +12,9 @@ TEST(ProjectSave, SelectionLimitsWhichVariantsReachTheWriter) {
 	int other = prog.createTerm(b, Term("f", {}));
 	int second = prog.createTerm(a, Term("g", {}));
 	for (int term : {first, second, other}) {
-		prog.termAt(term).createVariant(Variant("test"));
+		prog.terms[term].createVariant(Variant("test"));
 	}
-	prog.termAt(first).createVariant(Variant("test", {}, 0));
+	prog.terms[first].createVariant(Variant("test", {}, 0));
 
 	auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
 	auto root = fs::temp_directory_path() / ("bok-save-" + std::to_string(stamp));

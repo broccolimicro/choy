@@ -46,10 +46,10 @@ TEST(ProgramTest, TypeCreation) {
 	EXPECT_EQ(typeIdx1, 0);
 	EXPECT_EQ(typeIdx2, 1);
 	EXPECT_EQ(prog.mods[modIdx].types.size(), 2u);
-	EXPECT_EQ(prog.typeAt(typeIdx1).name, "RegularType");
-	EXPECT_EQ(prog.typeAt(typeIdx2).name, "InterfaceType");
-	EXPECT_EQ(prog.typeAt(typeIdx1).kind, Type::TYPE);
-	EXPECT_EQ(prog.typeAt(typeIdx2).kind, Type::INTERFACE);
+	EXPECT_EQ(prog.types[typeIdx1].name, "RegularType");
+	EXPECT_EQ(prog.types[typeIdx2].name, "InterfaceType");
+	EXPECT_EQ(prog.types[typeIdx1].kind, Type::TYPE);
+	EXPECT_EQ(prog.types[typeIdx2].kind, Type::INTERFACE);
 }
 
 // Test global types
@@ -76,7 +76,7 @@ TEST(ProgramTest, GlobalTypes) {
 	bool foundBool = false;
 
 	for (int id : globalMod.types) {
-		const Type &type = prog.typeAt(id);
+		const Type &type = prog.types[id];
 		if (type.name == "chan") foundChan = true;
 		if (type.name == "fixed") foundFixed = true;
 		if (type.name == "ufixed") foundUfixed = true;
@@ -99,9 +99,9 @@ TEST(ProgramTest, UnqualifiedTypeLookup) {
 
 	ASSERT_TRUE(prog.typeValid(type1Id));
 	ASSERT_TRUE(prog.typeValid(type2Id));
-	EXPECT_EQ(prog.typeAt(type1Id).mod, 0);
+	EXPECT_EQ(prog.types[type1Id].mod, 0);
 	EXPECT_EQ(type1Id, 0);
-	EXPECT_EQ(prog.typeAt(type2Id).mod, 0);
+	EXPECT_EQ(prog.types[type2Id].mod, 0);
 	EXPECT_EQ(type2Id, 1);
 
 	// Look up a type that doesn't exist in Mod1
@@ -111,7 +111,7 @@ TEST(ProgramTest, UnqualifiedTypeLookup) {
 	// Look up a global type from Mod1
 	int chanId = prog.findType("", "chan", 0);
 	ASSERT_TRUE(prog.typeValid(chanId));
-	EXPECT_EQ(prog.typeAt(chanId).mod, prog.global);
+	EXPECT_EQ(prog.types[chanId].mod, prog.global);
 }
 
 // Test type lookup with qualified names
@@ -121,12 +121,12 @@ TEST(ProgramTest, QualifiedTypeLookup) {
 	// Look up Mod1.Type1 from anywhere
 	int type1Id = prog.findType("Mod1", "Type1");
 	ASSERT_TRUE(prog.typeValid(type1Id));
-	EXPECT_EQ(prog.typeAt(type1Id).mod, 0);
+	EXPECT_EQ(prog.types[type1Id].mod, 0);
 
 	// Look up Mod2.Type3 from anywhere
 	int type3Id = prog.findType("Mod2", "Type3");
 	ASSERT_TRUE(prog.typeValid(type3Id));
-	EXPECT_EQ(prog.typeAt(type3Id).mod, 1);
+	EXPECT_EQ(prog.types[type3Id].mod, 1);
 
 	// Look up a non-existent qualified name
 	int nonExistentId = prog.findType("Mod1", "NonExistent");
@@ -146,11 +146,11 @@ TEST(ProgramTest, TypeAccess) {
 	ASSERT_TRUE(prog.typeValid(typeId));
 
 	// Access the type 
-	const Type &constType = prog.typeAt(typeId);
+	const Type &constType = prog.types[typeId];
 	EXPECT_EQ(constType.name, "Type1");
 
 	// Modify the type
-	Type &mutableType = prog.typeAt(typeId);
+	Type &mutableType = prog.types[typeId];
 	mutableType.name = "ModifiedType";
 
 	// Verify the modification
@@ -175,7 +175,7 @@ TEST(ProgramTest, ModuleLookupStaysLocal) {
 	int other = prog.getTerm(b, f);
 	EXPECT_NE(first, other);
 	EXPECT_EQ(prog.getTerm(a, f), first);
-	EXPECT_TRUE(prog.termAt(first).decl.hashed);
+	EXPECT_TRUE(prog.terms[first].decl.hashed);
 	EXPECT_EQ(prog.findTerms(b, f), vector<int>{other});
 
 	int second = prog.getTerm(a, Decl("f", {Instance(y, "arg")}));
@@ -194,8 +194,8 @@ TEST(ProgramTest, GetTermCompletesExistingDeclaration) {
 	int id = prog.getTerm(mod, partial);
 	Decl complete("f", {});
 	EXPECT_EQ(prog.getTerm(mod, complete), id);
-	EXPECT_TRUE(prog.termAt(id).decl.qualified);
-	EXPECT_TRUE(prog.termAt(id).decl.hashed);
+	EXPECT_TRUE(prog.terms[id].decl.qualified);
+	EXPECT_TRUE(prog.terms[id].decl.hashed);
 	EXPECT_EQ(prog.findTerms(mod, complete), vector<int>{id});
 }
 
@@ -222,11 +222,11 @@ TEST(ProgramTest, TypeIdsSurviveInterleavedRegistration) {
 	EXPECT_EQ(prog.findType("b", "Word"), y);
 	EXPECT_EQ(prog.getTypename(x).mod, "a");
 	EXPECT_EQ(prog.getTypename(y).mod, "b");
-	const Type &stored = prog.typeAt(pair);
+	const Type &stored = prog.types[pair];
 	ASSERT_EQ(stored.members.size(), 2u);
 	EXPECT_EQ(stored.members[0].type, x);
 	EXPECT_EQ(stored.members[1].type, y);
-	EXPECT_EQ(prog.termAt(term).decl.ret, pair);
+	EXPECT_EQ(prog.terms[term].decl.ret, pair);
 	EXPECT_EQ(prog.findTerms(a, method), vector<int>{term});
 	Prototype proto = prog.getPrototype(term);
 	EXPECT_EQ(proto.recv, "Word");
@@ -250,8 +250,8 @@ TEST(ProgramTest, QualifiedFreeTermsHaveNoReceiver) {
 	EXPECT_EQ(prog.findDecl(fb).recv, -1);
 	int first = prog.getTerm(fa);
 	int second = prog.getTerm(fb);
-	EXPECT_EQ(prog.termAt(first).mod, a);
-	EXPECT_EQ(prog.termAt(second).mod, b);
+	EXPECT_EQ(prog.terms[first].mod, a);
+	EXPECT_EQ(prog.terms[second].mod, b);
 	EXPECT_EQ(prog.findTerms(fa), vector<int>{first});
 	EXPECT_EQ(prog.findTerms(fb), vector<int>{second});
 }
@@ -261,13 +261,13 @@ TEST(ProgramIdentity, VariantIndicesAreLocalToTheirTerms) {
 	int a = prog.createTerm(prog.getModule("A"), Term("f", {}));
 	int b = prog.createTerm(prog.getModule("B"), Term("f", {}));
 	for (int term : {a, b}) {
-		prog.termAt(term).createVariant(Variant("source", term));
-		prog.termAt(term).createVariant(Variant("target", term, 0));
+		prog.terms[term].createVariant(Variant("source", term));
+		prog.terms[term].createVariant(Variant("target", term, 0));
 	}
 	VariantId left{a, 1}, right{b, 1};
 	EXPECT_NE(left, right);
-	prog.termAt(a).impl.push_back(right);
-	prog.termAt(b).createVariant(Variant("extra", b, 1));
+	prog.terms[a].impl.push_back(right);
+	prog.terms[b].createVariant(Variant("extra", b, 1));
 
 	const Program &view = prog;
 	ASSERT_TRUE(view.varValid(left));
@@ -277,7 +277,7 @@ TEST(ProgramIdentity, VariantIndicesAreLocalToTheirTerms) {
 	EXPECT_FALSE(view.varValid({a, -1}));
 	EXPECT_FALSE(view.varValid({}));
 	EXPECT_EQ(view.varAt(left).as<int>(), a);
-	EXPECT_EQ(view.varAt(view.termAt(a).impl.at(0)).as<int>(), b);
+	EXPECT_EQ(view.varAt(view.terms[a].impl.at(0)).as<int>(), b);
 	for (VariantId child : {left, right}) {
 		VariantId parent{child.term, view.varAt(child).super};
 		ASSERT_TRUE(view.varValid(parent));
@@ -296,10 +296,10 @@ TEST(ProgramIdentity, TermIdsSurviveRegistryGrowth) {
 	int first = prog.getTerm(a, plain);
 	int other = prog.getTerm(b, plain);
 	int second = prog.getTerm(a, overload);
-	prog.termAt(first).createVariant(Variant("test", 10));
-	prog.termAt(other).createVariant(Variant("test", 20));
-	prog.termAt(second).createVariant(Variant("test", 30));
-	prog.termAt(second).impl.push_back({other, 0});
+	prog.terms[first].createVariant(Variant("test", 10));
+	prog.terms[other].createVariant(Variant("test", 20));
+	prog.terms[second].createVariant(Variant("test", 30));
+	prog.terms[second].impl.push_back({other, 0});
 
 	for (int i = 0; i < 256; i++) {
 		prog.createTerm(b, Term("extra" + std::to_string(i), {}));
@@ -308,31 +308,36 @@ TEST(ProgramIdentity, TermIdsSurviveRegistryGrowth) {
 	EXPECT_EQ(prog.getTerm(a, plain), first);
 	EXPECT_EQ(prog.getTerm(b, plain), other);
 	EXPECT_EQ(prog.getTerm(a, overload), second);
-	EXPECT_EQ(prog.modAt(a).terms, (vector<int>{first, second}));
+	EXPECT_EQ(prog.mods[a].terms, (vector<int>{first, second}));
 	EXPECT_EQ(prog.getPrototype(second).mod, "A");
 	EXPECT_EQ(prog.getPrototype(other).mod, "B");
 	EXPECT_EQ(prog.varAt({first, 0}).as<int>(), 10);
 	EXPECT_EQ(prog.varAt({other, 0}).as<int>(), 20);
 	EXPECT_EQ(prog.varAt({second, 0}).as<int>(), 30);
-	EXPECT_EQ(prog.varAt(prog.termAt(second).impl.at(0)).as<int>(), 20);
+	EXPECT_EQ(prog.varAt(prog.terms[second].impl.at(0)).as<int>(), 20);
 	EXPECT_FALSE(prog.termValid(-1));
 	EXPECT_FALSE(prog.termValid((int)prog.terms.size()));
 }
 
-TEST(ProgramIdentity, TraversalPreservesModuleOrderAfterInterleavedRegistration) {
+TEST(ProgramIdentity, GlobalAndModuleTraversalFollowRegistrationOrder) {
 	Program prog;
 	prog.getModule("empty");
 	int a = prog.getModule("A");
 	prog.getModule("gap");
 	int b = prog.getModule("B");
-	EXPECT_EQ(prog.begin(), prog.end());
+	EXPECT_TRUE(prog.terms.empty());
 	int first = prog.createTerm(a, Term("f", {}));
 	int other = prog.createTerm(b, Term("f", {}));
 	int second = prog.createTerm(a, Term("g", {}));
 
-	EXPECT_EQ(prog.begin(), first);
-	EXPECT_EQ(prog.next(first), second);
-	EXPECT_EQ(prog.next(second), other);
-	EXPECT_EQ(prog.next(other), prog.end());
-	EXPECT_EQ(prog.end(), -1);
+	const Program &view = prog;
+	vector<int> visited;
+	for (auto it = view.terms.begin(); it != view.terms.end(); ++it) {
+		visited.push_back((int)it.index);
+		EXPECT_EQ(&*it, &view.terms[it.index]);
+	}
+	EXPECT_EQ(visited, (vector<int>{first, other, second}));
+	EXPECT_EQ(view.mods[a].terms, (vector<int>{first, second}));
+	EXPECT_EQ(view.mods[b].terms, vector<int>{other});
+	EXPECT_TRUE(view.mods[prog.findModule("gap")].terms.empty());
 }
