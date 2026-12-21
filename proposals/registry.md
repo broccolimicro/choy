@@ -4,11 +4,11 @@
 
 ## Resolve names in context
 
-Give each Resolver a Program reference and the referring module ID.
-Unqualified lookup starts there. For `geometry.distance(a, b)`, use the
-registered type of the constant module structure to select geometry.
-Resolve overloads with the call arguments. Only `a` and `b` reach the
-selected function. An ordinary method still receives its object.
+Give each Resolver a Program reference and the referring module's type ID.
+[Modules as types](modules-as-types.md) describes how named lookup selects
+an owner and overload set. For `geometry.distance(a, b)`, the module type
+qualifies the name. Only `a` and `b` reach the selected function. An
+instance method also receives its object.
 
 Keep type and term template registries separate from concrete entries.
 For `geometry.Vector<8>`, preserve the selected template declaration
@@ -29,7 +29,7 @@ counts only once. Apply the same check to calls with matching inputs.
 ## Give a resolved call one identity
 
 Return the [program-wide term ID](../docs/program.md#keep-track-of-identity)
-from `TypeSet::resolveTerm`. Use the same ID for `termInputs`, `termOutputs`
+from the proposed `TypeSet::specializeTerm`. Use the same ID for `termInputs`, `termOutputs`
 and execution. Audit callers that index module vectors directly.
 
 ## Follow a template call

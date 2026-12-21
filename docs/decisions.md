@@ -16,7 +16,7 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 - Return types do not distinguish overloads.
 - Variants of one term may expose different physical interfaces for different encodings.
 - Compilation may introduce new terms through process decomposition.
-- **Pending** Module, receiver, name, template parameters and argument types determine term identity.
+- **Pending** Owner, receiver, name, template bindings and ordered argument types determine term identity.
 - **Pending** Multiple return values form an anonymous tuple in declaration order.
 
 ## 2. Variants and refinement
@@ -94,32 +94,47 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 - Program owns the concrete type and term registries.
 - **Pending** A module-scoped Resolver implements arithmetic's TypeSet over Program.
 - **Pending** Unqualified names use the referring module as their lookup context.
-- **Pending** Each module has a registered type and a constant structure containing its type and term declarations.
-- **Pending** A module receiver selects the lookup namespace and is removed before execution.
+- **Pending** A module is a registered type with no physical data or separate Module record.
+- **Pending** A module expression is a type identifier.
+- **Pending** The global module is the root type and has no owner.
+- **Pending** Every other type and every term has an owning type ID.
+- **Pending** Types, interfaces and modules can declare nested types, aliases and methods.
+- **Pending** Fields, aliases, nested types and callable names share one namespace per owner.
+- **Pending** Reject name collisions except for overloads and the type template matching rules below.
+- **Pending** Methods and aliases occupy no data member positions.
+- **Pending** Named lookup returns a signature and a position only for a data field.
+- **Pending** Every callable name identifies one overload set, even for a single ordinary term.
+- **Pending** Program assigns stable overload set IDs within one compilation.
+- **Pending** Specialization selects a term by overload set ID, template values and ordered argument signatures.
+- **Pending** Declaration ownership and runtime receiver requirements are independent.
+- **Pending** Instance methods take the object once as their first runtime input.
+- **Pending** Module functions, static methods and constructors take no runtime receiver.
+- **Pending** A constructor inherits its concrete target type's template bindings.
+- **Pending** A constructor takes only the source and returns the target type.
 - **Pending** Selecting a type template preserves the declaration until invocation.
 - Program manages declaration creation and lookup.
-- bok::Type extends arithmetic::Type with module ownership, declaration kind and methods.
+- bok::Type extends arithmetic::Type with ownership, declaration kind and methods.
 - Bok uses arithmetic::Instance for members, arguments and local variables.
 - Argument names and default values do not distinguish overloads.
 - Data member positions follow zero-based declaration order within the containing type.
-- Member lookup counts direct data members only.
+- Positional member lookup counts direct data members only.
 - Member type lookup returns the complete declared signature.
 - An invalid type ID or member position yields an UNKNOWN signature.
 - Program stores types in an append-only index_vector with program-wide integer IDs.
 - An absent type uses -1 regardless of module qualification.
 - Modules list type IDs in declaration order.
-- Each registered type records its owning module.
+- **Pending** The owner chain identifies the enclosing module of a type.
 - Program stores terms in an append-only index_vector with program-wide integer IDs.
 - An absent term uses -1.
 - Global term traversal follows registration order.
 - Modules list term IDs in declaration order.
-- Each registered term records its owning module.
+- **Pending** The owner chain identifies the enclosing module of a term.
 - VariantId pairs a term ID with a variant index local to that term.
 - Term implementation links select a specific variant of the referenced term.
 - Module selections use explicit entry points separate from term IDs.
 - **Pending** Register fully concrete declarations directly.
 - **Pending** Keep declarations that depend on enclosing template parameters as templates until specialization.
-- **Pending** Within each module, check the template registry before the concrete registry for type references and calls.
+- **Pending** Within each selected namespace, check the template registry before the concrete registry for type references and calls.
 - **Pending** Apply template defaults before looking up a specialization, even when all template arguments are omitted.
 - **Pending** A type reference or call matching both a defaulted template and an independent concrete declaration is a compiler error.
 - **Pending** A template and its cached specialization count as one candidate.
@@ -137,7 +152,9 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 - Mangled names must be stable across platforms and compiler versions.
 - An argument hash alone currently cannot establish identity.
 - **Pending** Ambiguous term resolution is a compiler error.
-- **Pending** Unqualified lookup prefers the current module over the global module.
+- **Pending** Unqualified lookup tries the current module first.
+- **Pending** Only an absent local name allows global fallback.
+- **Pending** Explicit qualification searches only the selected owner.
 - **Pending** Callers can explicitly select the global module for built-ins.
 
 ## 10. Projects and persistence

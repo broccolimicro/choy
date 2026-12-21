@@ -129,53 +129,90 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
         program, module, term or variant. Check exported names and paths.
         Document outstanding downstream migrations with examples.
 
-[ ] T14  7. Implement arithmetic TypeSet with a module-scoped Resolver after T02.
-    Use ../arithmetic/arithmetic/type.h as the interface contract. Resolve
-    module context, numeric family IDs and encoding storage (questions 8).
-    Check stable template specializations, overloads, receivers, membership,
-    constant eligibility and ordered inputs and outputs, including tuples.
-    Verify arithmetic can reuse the returned IDs directly after registry growth.
+Modules as types (proposals/modules-as-types.md, proposals/registry.md)
+--------------------------------------------------------------------
 
+T20 and arithmetic TASK015 can start independently. Use Program tests
+until the shared TypeSet contract is ready. T14 owns the integration.
+The completed T02 steps above describe the earlier storage migration.
+
+[ ] T20  Replace separate module records with registered module types.
+    [ ] 1. Capture current module traversal and export behavior in tests.
+        Include an empty module, interleaved declarations, technology
+        skips, qualified prototypes and a project written to a temp path.
+    [ ] 2. Add a module kind to Type. Test all factories and B16 defaults.
+        Verify modules have zero data fields and preserve technology metadata.
+    [ ] 3. Register the ownerless global root and modules by type ID.
+        Replace Program::mods and Module storage in one authoritative path.
+        Update Program, Project and tests together. Preserve module selection
+        and iteration order. Check repeated global initialization, ID zero,
+        absent IDs and registry growth. Avoid mirrored declaration lists.
+    [ ] 4. Generalize direct module ownership to owner type IDs for nested
+        types and terms. Recover the enclosing module through the owner chain.
+        Verify same-named nested declarations, qualified exports, term order,
+        variants and implementation links after growth.
+    [ ] 5. Compare step 1 outputs. Record migration examples in MIGRATION
+        for bin/ckt comparison, display, simulation, passes and cell I/O.
+        Distinguish module type IDs from iteration positions and term IDs.
+
+[ ] T21  Index declarations in one namespace per owner after T20.
+    [ ] 1. Look up fields and nested types on modules, types and interfaces.
+        Only fields have positions. Check missing names, invalid owners and
+        identical names under different owners without mutating Program.
+    [ ] 2. Resolve aliases to the underlying signature. Choose alias storage
+        and failure diagnostics. Test collisions across declaration kinds
+        and preserve field order, memberCount and construction arity.
+    [ ] 3. Group callable declarations by owner and name under stable overload
+        IDs. Test singleton, overloaded and same-named sets after growth.
+        Preserve interface requirements and distinguish ownership from
+        receiver requirements. Reject conflicts with fields, aliases and types.
+    [ ] 4. Distinguish absence from an invalid or ambiguous local declaration.
+        Coordinate B02 and B05 with T14. A local f(int) hides global f(bool)
+        even for f(true). Explicit global lookup must still reach f(bool).
+
+[ ] T14  Implement arithmetic TypeSet with a module-scoped Resolver.
+    Use docs/decisions.md sections 8 and 9. Align the staged interface with
+    arithmetic TASK016 before exposing new registry queries.
     [x] 1. Look up data members with memberCount and resolveMember.
     [x] 2a. Replace Bok's Instance with an alias for arithmetic::Instance.
     [x] 2b. Return the stored member signature from memberType.
     [x] 3a. Reuse arithmetic::Type for names, parameters and members.
-    [ ] 3b. Establish module context for resolveType and resolveTerm.
-        Give Resolver a Program reference and the referring module ID.
-        Test local shadowing, global fallback and explicit
-        global lookup across two modules with the same local name.
-    [ ] 3c. Implement resolveType for named, non-template declarations.
-        Return the registered ID in the signature. Check repeated lookup
-        after registry growth and ensure failed lookup creates no type.
-    [ ] 3d. Resolve and register type template specializations.
-        Index templates separately from concrete types. Coordinate with
-        arithmetic TASK014 on preserving template identity across modules.
-        Check templates first even for bare names. Register Vector<16>
-        first, then verify Vector with default N=8 reuses Vector<8>.
-        Add an independent concrete Vector and verify the bare reference
-        reports ambiguity with or without a cached specialization.
-        Test a nested declaration depending only on an outer parameter.
-        Evaluate arithmetic::TypeTemplate with concrete parameters. Keep
-        the template reusable. Verify identical requests reuse an ID and
-        distinct arguments produce distinct declarations and member types.
-    [ ] 3e. Implement resolveNumeric and numeric built-in resolution.
+    [ ] 3b. Agree with arithmetic on missing names versus diagnosed errors,
+        bare type ambiguity, receiver requirements, constructor lookup through
+        aliases and intrinsic built-in lookup. Use concrete examples in TASK016.
+    [ ] 3c. Expose T21 through resolveMember with Program and referring
+        module type ID. Return the declaration signature and optional field
+        position. Test local-first lookup, absent-only fallback and explicit
+        qualification. Module expressions carry type IDs without payloads.
+    [ ] 3d. Register type templates separately and implement specializeType.
+        Evaluate reusable arithmetic::TypeTemplate declarations in owner
+        context. Test nested members and aliases depending on outer bindings.
+        Register Vector<16> first. Bare Vector<N=8> must reuse Vector<8>.
+        An independent matching concrete Vector makes bare lookup ambiguous
+        before and after caching. Compare graph and declaration IDs (TASK014).
+    [ ] 3e. Implement resolveNumeric and intrinsic built-in resolution.
         Settle family identity and encoding storage (8.4, 8.6, 8.7).
-        Decide how new widths become available to a const lookup. Test
-        widening, reuse of a result ID as a family selector and two
-        families with identical encodings. Check all encoding fields.
-    [ ] 4. Implement resolveTerm, termInputs and termOutputs.
-        Register module types and constant module values. Coordinate with
-        arithmetic TASK013 on removing module receivers at check time.
-        Check templates before concrete terms even for calls without
-        template arguments. Verify omitted and explicit defaults select
-        the same term ID for the same input signatures.
-        Verify a matching independent concrete overload makes the call
-        with omitted defaults ambiguous in either registration order.
-        Check overloads, receivers, template arguments and ambiguity.
-        Verify input order and zero, single and tuple outputs by term ID.
-    [ ] 5. Implement isConstExpr and test Program through arithmetic::TypeSet.
-        Check eligible and runtime-only calls through arithmetic's checker.
-        Verify resolved IDs still select the same declarations after growth.
+        Check const lookup of new widths, widening, reuse of a result ID,
+        equal encodings in distinct families and all encoding fields.
+    [ ] 4a. Implement specializeTerm over T21 overload IDs with ordered
+        explicit inputs. Start with concrete candidates. Check missing,
+        unique and ambiguous calls without registering a failed match.
+    [ ] 4b. Bind term templates before checking independent concrete matches.
+        Test omitted and explicit defaults, both registration orders and
+        cached specializations counted once. Reuse each concrete term ID.
+    [ ] 4c. Implement termInputs and termOutputs. Compare module functions,
+        static methods, instance methods and constructors. Include an object
+        once only for instance methods. Check zero, single and tuple outputs.
+    [ ] 4d. Recover constructor bindings from a concrete specialization.
+        Compare aliases, explicit and defaulted widths. Verify the selected
+        constructor takes only the source and returns the exact target.
+    [ ] 5. Implement isConstExpr and exercise the complete Resolver through
+        arithmetic TASK013, TASK014 and TASK017. Compare folded and runtime
+        calls, ordered inputs and rechecking after registry growth. Confirm
+        stable IDs execute the same bodies and failures create no declarations.
+
+Hierarchy and linking (proposals/hierarchy.md)
+---------------------------------------------
 
 [ ] T03  Expose the dialect's array capability. After B01, preserve arrays
     for capable consumers and expand nested dimensions for wire consumers.

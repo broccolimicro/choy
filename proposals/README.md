@@ -9,6 +9,7 @@ choices and [TODO](../TODO) orders the work.
 
 | Proposal | First result to demonstrate | Tracking |
 | --- | --- | --- |
+| [Modules as types](modules-as-types.md) | Select a module function and an instance method through the same lookup | Registry design |
 | [Program registry and specialization](registry.md) | Resolve an overloaded call through arithmetic after growing the program | T01–T03 |
 | [Hierarchy and heterogeneous targets](hierarchy.md) | Select two implementations of one term in a single parent | T04, T10, T11 |
 | [Refinement and cosimulation](refinement.md) | Produce a trace explaining a failed lowering | T05 |
