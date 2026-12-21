@@ -189,3 +189,9 @@ is bok::Instance("", Signature(Signature::UNKNOWN)).
 Use prog.print(field) or bok::printInstance(field) instead of field.print().
 Compare resolved signatures for argument compatibility. Decl comparison
 continues to ignore argument names and defaults.
+
+Rebuild consumers of bok::Type after the layout change. Existing factory
+calls and field access still work. Pass a registered type directly where
+a const arithmetic::Type & is expected, for example
+    const arithmetic::Type &decl = prog.types[id];
+Keep the Bok reference when accessing mod, kind or methods.

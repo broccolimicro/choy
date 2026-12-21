@@ -2,9 +2,7 @@
 
 namespace bok {
 
-Type::Type() {
-	// Default constructor creates an empty type
-	// kind will be uninitialized, name empty, members empty, methods empty
+Type::Type() : arithmetic::Type("") {
 }
 
 Type::~Type() {

@@ -139,9 +139,29 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
     [x] 1. Look up data members with memberCount and resolveMember.
     [x] 2a. Replace Bok's Instance with an alias for arithmetic::Instance.
     [x] 2b. Return the stored member signature from memberType.
-    [ ] 3. Resolve types and numeric encodings with resolveType and resolveNumeric.
+    [x] 3a. Reuse arithmetic::Type for names, parameters and members.
+    [ ] 3b. Establish module context for resolveType and resolveTerm.
+        Decide how Program receives the current module when TypeSet passes
+        no module ID. Test local shadowing, global fallback and explicit
+        global lookup across two modules with the same local name.
+    [ ] 3c. Implement resolveType for named, non-template declarations.
+        Return the registered ID in the signature. Check repeated lookup
+        after registry growth and ensure failed lookup creates no type.
+    [ ] 3d. Resolve and register type template specializations.
+        Evaluate arithmetic::TypeTemplate with concrete parameters. Keep
+        the template reusable. Verify identical requests reuse an ID and
+        distinct arguments produce distinct declarations and member types.
+    [ ] 3e. Implement resolveNumeric and numeric built-in resolution.
+        Settle family identity and encoding storage (8.4, 8.6, 8.7).
+        Decide how new widths become available to a const lookup. Test
+        widening, reuse of a result ID as a family selector and two
+        families with identical encodings. Check all encoding fields.
     [ ] 4. Implement resolveTerm, termInputs and termOutputs.
+        Check overloads, receivers, template arguments and ambiguity.
+        Verify input order and zero, single and tuple outputs by term ID.
     [ ] 5. Implement isConstExpr and test Program through arithmetic::TypeSet.
+        Check eligible and runtime-only calls through arithmetic's checker.
+        Verify resolved IDs still select the same declarations after growth.
 
 [ ] T03  Expose the dialect's array capability. After B01, preserve arrays
     for capable consumers and expand nested dimensions for wire consumers.

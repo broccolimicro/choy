@@ -2,6 +2,7 @@
 
 #include "instance.h"
 
+#include <arithmetic/type.h>
 #include <vector>
 #include <string>
 
@@ -11,7 +12,7 @@ using std::string;
 namespace bok {
 
 // Type represents a data type or interface definition in the program
-struct Type {
+struct Type : arithmetic::Type {
 	Type();
 	~Type();
 
@@ -23,8 +24,6 @@ struct Type {
 
 	int mod = -1;            // Owning module after registration
 	int kind;                // Kind of type
-	string name;             // Name of the type
-	vector<Instance> members; // Data members of the type (empty for interfaces)
 	vector<Decl> methods;     // Methods associated with the type
 
 	// Creates a regular data type that can have both data members and methods

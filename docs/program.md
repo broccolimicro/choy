@@ -19,8 +19,10 @@ over a local type with the same name. An explicit module name restricts
 lookup to that module. Check `typeValid` before indexing `types` on an
 untrusted result.
 
-[Type](../bok/type.h) stores a name, a kind, member instances and method
-declarations. `typeOf` constructs a regular type and `interfaceOf` constructs
+[Type](../bok/type.h) inherits its name, parameters and data members from
+`arithmetic::Type`. Bok adds the owning module, kind and method declarations.
+Both factories start with empty parameters. `typeOf` constructs a regular
+type and `interfaceOf` constructs
 an interface with methods and no data members. The method bodies live on terms.
 
 Use `memberCount(type)` to count direct data members and

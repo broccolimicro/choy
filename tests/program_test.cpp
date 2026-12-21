@@ -53,6 +53,36 @@ TEST(ProgramTest, TypeCreation) {
 	EXPECT_EQ(prog.types[typeIdx2].kind, Type::INTERFACE);
 }
 
+TEST(ProgramTest, RegisteredTypesShareArithmeticDeclarations) {
+	Program prog;
+	int mod = prog.getModule("A");
+	int port = prog.createType(mod, Type::interfaceOf("Port", {Decl("read", {})}));
+	Signature source(Signature::TYPE, port);
+	Type packet = Type::typeOf("Packet", {{"data", source}});
+	EXPECT_TRUE(packet.params.empty());
+	packet.params.emplace_back("T", source);
+	int id = prog.createType(mod, packet);
+
+	const arithmetic::Type &decl = prog.types[id];
+	EXPECT_EQ(decl.name, "Packet");
+	ASSERT_EQ(decl.params.size(), 1u);
+	EXPECT_EQ(decl.params[0].name, "T");
+	EXPECT_EQ(decl.params[0].type, source);
+	ASSERT_EQ(decl.members.size(), 1u);
+	EXPECT_EQ(decl.members[0].name, "data");
+	EXPECT_EQ(decl.members[0].type, source);
+	EXPECT_EQ(prog.types[id].mod, mod);
+	EXPECT_EQ(prog.types[id].kind, Type::TYPE);
+
+	const arithmetic::Type &iface = prog.types[port];
+	EXPECT_EQ(iface.name, "Port");
+	EXPECT_TRUE(iface.params.empty());
+	EXPECT_TRUE(iface.members.empty());
+	EXPECT_EQ(prog.types[port].kind, Type::INTERFACE);
+	ASSERT_EQ(prog.types[port].methods.size(), 1u);
+	EXPECT_EQ(prog.types[port].methods[0].name, "read");
+}
+
 TEST(ProgramTest, MemberPositionsFollowTheContainingType) {
 	Program prog;
 	int a = prog.getModule("A");
