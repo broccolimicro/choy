@@ -73,6 +73,13 @@ int Program::resolveMember(int type, string name) const {
 	return -1;
 }
 
+arithmetic::Signature Program::memberType(int type, int member) const {
+	if (member < 0 or member >= memberCount(type)) {
+		return arithmetic::Signature(arithmetic::Signature::UNKNOWN);
+	}
+	return types[type].members[member].type;
+}
+
 vector<int> Program::findTerms(int mod, const Decl &decl) const {
 	vector<int> result;
 	for (int id : mods[mod].terms) {

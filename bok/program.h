@@ -54,6 +54,7 @@ struct Program {
 	// Data member positions are local to the registered type.
 	int memberCount(int type) const;
 	int resolveMember(int type, string name) const;
+	arithmetic::Signature memberType(int type, int member) const;
 
 	// Finds a type across all modules by its qualified name
 	// First searches in the global module, then in the module at 'index'

@@ -98,6 +98,8 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 - Argument names and default values do not distinguish overloads.
 - Data member positions follow zero-based declaration order within the containing type.
 - Member lookup counts direct data members only.
+- Member type lookup returns the complete declared signature.
+- An invalid type ID or member position yields an UNKNOWN signature.
 - Program stores types in an append-only index_vector with program-wide integer IDs.
 - An absent type uses -1 regardless of module qualification.
 - Modules list type IDs in declaration order.

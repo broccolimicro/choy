@@ -28,6 +28,9 @@ Use `memberCount(type)` to count direct data members and
 `types[type].members`. An array counts as one member. Methods are excluded.
 A missing name returns `-1`. An invalid type ID yields zero members and
 no match, so use `typeValid` to distinguish it from an empty structure.
+Use `memberType(type, position)` to retrieve the declared signature,
+including array dimensions and numeric encoding. An invalid type ID or
+position returns an `UNKNOWN` signature.
 
 `findInstance` currently wraps a looked-up ID and dimensions in a named
 `TYPE` signature. A missing type yields an empty signature. Classification

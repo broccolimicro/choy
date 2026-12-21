@@ -138,7 +138,7 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
 
     [x] 1. Look up data members with memberCount and resolveMember.
     [x] 2a. Replace Bok's Instance with an alias for arithmetic::Instance.
-    [ ] 2b. Return the stored member signature from memberType.
+    [x] 2b. Return the stored member signature from memberType.
     [ ] 3. Resolve types and numeric encodings with resolveType and resolveNumeric.
     [ ] 4. Implement resolveTerm, termInputs and termOutputs.
     [ ] 5. Implement isConstExpr and test Program through arithmetic::TypeSet.

@@ -82,6 +82,38 @@ TEST(ProgramTest, MemberPositionsFollowTheContainingType) {
 	EXPECT_EQ(prog.resolveMember(second, "data"), 2);
 }
 
+TEST(ProgramTest, MemberTypePreservesDeclaredSignature) {
+	Program prog;
+	int mod = prog.getModule("A");
+	int tag = prog.createType(mod, Type::typeOf("Tag"));
+	int fixed = prog.createType(mod, Type::typeOf("Fixed"));
+	Signature data(Signature::REAL, fixed, {2, 3});
+	data.width = 12;
+	data.offset = -4;
+	data.radix = 10;
+	data.isSigned = true;
+	int packet = prog.createType(mod, Type::typeOf("Packet", {
+		{"tag", Signature(Signature::TYPE, tag)},
+		{"data", data}
+	}));
+	int member = prog.resolveMember(packet, "data");
+	for (int i = 0; i < 256; i++) {
+		prog.createType(mod, Type::typeOf("Extra" + std::to_string(i)));
+	}
+
+	EXPECT_EQ(prog.memberType(packet, 0), Signature(Signature::TYPE, tag));
+	Signature result = prog.memberType(packet, member);
+	EXPECT_EQ(result.kind, Signature::REAL);
+	EXPECT_EQ(result.id, fixed);
+	EXPECT_EQ(result.bounds, (std::vector<int>{2, 3}));
+	EXPECT_EQ(result.width, 12);
+	EXPECT_EQ(result.offset, -4);
+	EXPECT_EQ(result.radix, 10);
+	EXPECT_TRUE(result.isSigned);
+	EXPECT_EQ(prog.memberType(packet, -1).kind, Signature::UNKNOWN);
+	EXPECT_EQ(prog.memberType(packet, 2).kind, Signature::UNKNOWN);
+}
+
 TEST(ProgramTest, MemberLookupExcludesMethodsAndMissingTypes) {
 	Program prog;
 	int mod = prog.getModule("A");
@@ -89,6 +121,7 @@ TEST(ProgramTest, MemberLookupExcludesMethodsAndMissingTypes) {
 	for (int type : {iface, -1, iface + 1}) {
 		EXPECT_EQ(prog.memberCount(type), 0);
 		EXPECT_EQ(prog.resolveMember(type, "read"), -1);
+		EXPECT_EQ(prog.memberType(type, 0).kind, Signature::UNKNOWN);
 	}
 }
 
