@@ -16,6 +16,7 @@ From this directory in a Bok checkout, use GNU Make and a C++20 compiler.
 
 ```sh
 make -C ../common
+make -C ../arithmetic
 make -C ../parse
 make -C ../boolean
 make lib
@@ -41,19 +42,21 @@ Create a compound type and ask for its wire members. The program prints
 #include <iostream>
 
 int main() {
+    using arithmetic::Signature;
     bok::Program program;
     bok::loadGlobalTypes(program);
     int module = program.getModule("example");
     auto wire = program.findType("", "wire");
+    Signature wireType(Signature::WIRE, wire);
     auto channel = bok::Type::typeOf("Handshake", {
-        bok::Instance(wire, "request"),
-        bok::Instance(wire, "acknowledge")
+        bok::Instance("request", wireType),
+        bok::Instance("acknowledge", wireType)
     });
     int id = program.createType(module, channel);
 
     bok::VariableExpander members(program);
     members.registerType(wire);
-    members.start(bok::Instance(id, "bus"));
+    members.start(bok::Instance("bus", Signature(Signature::TYPE, id)));
     while (!members.done()) {
         std::cout << members.next().name << '\n';
     }
@@ -63,8 +66,8 @@ int main() {
 Save the example as `example.cpp` and run it from the library root.
 
 ```sh
-c++ -std=c++20 -I. -I../common -I../parse -I../boolean example.cpp \
-    libbok.a ../boolean/libboolean.a ../parse/libparse.a ../common/libcommon.a -o example
+c++ -std=c++20 -I. -I../arithmetic -I../common -I../parse -I../boolean example.cpp \
+    libbok.a ../arithmetic/libarithmetic.a ../boolean/libboolean.a ../parse/libparse.a ../common/libcommon.a -o example
 ./example
 ```
 

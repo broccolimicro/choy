@@ -114,7 +114,8 @@ int Program::findType(string mod, string name, int index) const {
 }
 
 Instance Program::findInstance(Typename type, string name, int index) const {
-	return Instance(findType(type.mod, type.name, index), name, type.size);
+	int id = findType(type.mod, type.name, index);
+	return Instance(name, arithmetic::Signature(arithmetic::Signature::TYPE, id, type.size));
 }
 
 Decl Program::findDecl(Prototype proto, int index) const {
@@ -194,7 +195,7 @@ Typename Program::getTypename(int idx, std::vector<int> size) const {
 }
 
 Typename Program::getTypename(const Instance &inst) const {
-	return getTypename(inst.type, inst.size);
+	return getTypename(inst.type.id, inst.type.bounds);
 }
 
 Prototype Program::getPrototype(const Decl &decl, std::string mod) const {
@@ -318,10 +319,10 @@ void Program::print(const Decl &decl) const {
 }
 
 void Program::print(const Instance &inst) const {
-	printType(inst.type);
+	printType(inst.type.id);
 	printf(" %s", inst.name.c_str());
-	for (int i = 0; i < (int)inst.size.size(); i++) {
-		printf("[%d]", inst.size[i]);
+	for (int i = 0; i < (int)inst.type.bounds.size(); i++) {
+		printf("[%d]", inst.type.bounds[i]);
 	}
 }
 

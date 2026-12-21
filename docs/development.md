@@ -2,7 +2,7 @@
 
 Use the [build commands](../README.md#build-and-test) from the library
 root. The [Makefile](../Makefile) selects C++20 and expects sibling
-checkouts of boolean, parse and common. The archive target builds local
+checkouts of arithmetic, boolean, parse and common. The archive target builds local
 objects. The test executable links the sibling archives and GoogleTest.
 
 ## Run the suite

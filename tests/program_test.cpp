@@ -2,6 +2,7 @@
 #include <bok/program.h>
 
 using namespace bok;
+using arithmetic::Signature;
 
 // Setup helper function to create a test program with modules and types
 Program createTestProgram() {
@@ -57,9 +58,11 @@ TEST(ProgramTest, MemberPositionsFollowTheContainingType) {
 	int a = prog.getModule("A");
 	int b = prog.getModule("B");
 	int value = prog.createType(a, Type::typeOf("Value"));
-	int first = prog.createType(a, Type::typeOf("Packet", {{value, "data", {8}}}));
+	int first = prog.createType(a, Type::typeOf("Packet", {{"data", Signature(Signature::TYPE, value, {8})}}));
 	int second = prog.createType(b, Type::typeOf("Packet", {
-		{value, "tag"}, {value, "size"}, {value, "data", {8}}
+		{"tag", Signature(Signature::TYPE, value)},
+		{"size", Signature(Signature::TYPE, value)},
+		{"data", Signature(Signature::TYPE, value, {8})}
 	}));
 
 	EXPECT_EQ(prog.memberCount(value), 0);
@@ -206,7 +209,7 @@ TEST(ProgramTest, ModuleLookupStaysLocal) {
 	EXPECT_EQ(prog.findType(a, "Word"), x);
 	EXPECT_EQ(prog.findType(b, "Word"), y);
 
-	Decl f("f", {Instance(x, "arg")});
+	Decl f("f", {Instance("arg", Signature(Signature::TYPE, x))});
 	EXPECT_TRUE(prog.findTerms(a, f).empty());
 	int first = prog.createTerm(a, f);
 	int other = prog.getTerm(b, f);
@@ -215,11 +218,51 @@ TEST(ProgramTest, ModuleLookupStaysLocal) {
 	EXPECT_TRUE(prog.terms[first].decl.hashed);
 	EXPECT_EQ(prog.findTerms(b, f), vector<int>{other});
 
-	int second = prog.getTerm(a, Decl("f", {Instance(y, "arg")}));
+	int second = prog.getTerm(a, Decl("f", {Instance("arg", Signature(Signature::TYPE, y))}));
 	Decl query;
 	query.name = "f";
 	query.qualified = false;
 	EXPECT_EQ(prog.findTerms(a, query), (vector<int>{first, second}));
+}
+
+TEST(ProgramTest, InstanceSignaturesPreserveArrayShape) {
+	Program prog;
+	int mod = prog.getModule("m");
+	int id = prog.createType(mod, Type::typeOf("Word"));
+	Typename name("Word");
+	name.size = {2, 3};
+	arithmetic::Instance arg = prog.findInstance(name, "input", mod);
+	EXPECT_EQ(arg.name, "input");
+	EXPECT_EQ(arg.type, Signature(Signature::TYPE, id, {2, 3}));
+	EXPECT_EQ(prog.getTypename(arg).size, name.size);
+
+	Decl f("f", {arg});
+	int term = prog.createTerm(mod, f);
+	arg.name = "renamed";
+	EXPECT_EQ(prog.findTerms(mod, Decl("f", {arg})), vector<int>{term});
+	arg.type.bounds = {3, 2};
+	EXPECT_TRUE(prog.findTerms(mod, Decl("f", {arg})).empty());
+}
+
+TEST(ProgramTest, ArgumentDefaultsDoNotDistinguishOverloads) {
+	Signature integer(Signature::INTEGER, 0);
+	Instance arg("count", integer, arithmetic::Value::intOf(7));
+	Decl original("f", {arg});
+	arg.defaultValue = arithmetic::Value::intOf(8);
+	EXPECT_EQ(original, Decl("f", {arg}));
+}
+
+TEST(ProgramTest, MissingArgumentTypesCompareWithoutArithmeticResolution) {
+	Program prog;
+	int mod = prog.getModule("m");
+	Instance arg = prog.findInstance(Typename("Missing"), "x", mod);
+	ASSERT_TRUE(arg.type.empty());
+	Decl partial("f", {arg});
+	EXPECT_EQ(partial, Decl("f", {arg}));
+	arg.type.bounds = {2};
+	EXPECT_NE(partial, Decl("f", {arg}));
+	arg.type = Signature(Signature::TYPE, prog.createType(mod, Type::typeOf("Word")));
+	EXPECT_NE(partial, Decl("f", {arg}));
 }
 
 TEST(ProgramTest, GetTermCompletesExistingDeclaration) {
@@ -243,9 +286,9 @@ TEST(ProgramTest, TypeIdsSurviveInterleavedRegistration) {
 	int x = prog.createType(a, Type::typeOf("Word"));
 	int y = prog.createType(b, Type::typeOf("Word"));
 	int pair = prog.createType(a, Type::typeOf("Pair", {
-		Instance(x, "first"), Instance(y, "second")
+		Instance("first", Signature(Signature::TYPE, x)), Instance("second", Signature(Signature::TYPE, y))
 	}));
-	Decl method("combine", {Instance(y, "other")}, pair, x);
+	Decl method("combine", {Instance("other", Signature(Signature::TYPE, y))}, pair, x);
 	int term = prog.createTerm(a, method);
 
 	size_t capacity = prog.types.elems.capacity();
@@ -261,8 +304,8 @@ TEST(ProgramTest, TypeIdsSurviveInterleavedRegistration) {
 	EXPECT_EQ(prog.getTypename(y).mod, "b");
 	const Type &stored = prog.types[pair];
 	ASSERT_EQ(stored.members.size(), 2u);
-	EXPECT_EQ(stored.members[0].type, x);
-	EXPECT_EQ(stored.members[1].type, y);
+	EXPECT_EQ(stored.members[0].type.id, x);
+	EXPECT_EQ(stored.members[1].type.id, y);
 	EXPECT_EQ(prog.terms[term].decl.ret, pair);
 	EXPECT_EQ(prog.findTerms(a, method), vector<int>{term});
 	Prototype proto = prog.getPrototype(term);
@@ -274,7 +317,7 @@ TEST(ProgramTest, QualifiedFreeTermsHaveNoReceiver) {
 	Program prog;
 	int a = prog.getModule("a");
 	int b = prog.getModule("b");
-	EXPECT_EQ(Instance().type, -1);
+	EXPECT_TRUE(prog.findInstance(Typename("missing"), "x", a).type.empty());
 	EXPECT_EQ(Decl().ret, -1);
 	EXPECT_FALSE(prog.typeValid(-1));
 	EXPECT_FALSE(prog.typeValid(0));
@@ -329,7 +372,7 @@ TEST(ProgramIdentity, TermIdsSurviveRegistryGrowth) {
 	int b = prog.getModule("B");
 	int word = prog.createType(a, Type::typeOf("Word"));
 	Decl plain("f", {});
-	Decl overload("f", {Instance(word, "arg")});
+	Decl overload("f", {Instance("arg", Signature(Signature::TYPE, word))});
 	int first = prog.getTerm(a, plain);
 	int other = prog.getTerm(b, plain);
 	int second = prog.getTerm(a, overload);

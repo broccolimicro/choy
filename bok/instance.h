@@ -1,5 +1,6 @@
 #pragma once
 
+#include <arithmetic/type.h>
 #include <compare>
 #include <vector>
 #include <string>
@@ -9,24 +10,9 @@ using std::string;
 
 namespace bok {
 
-// Instance represents a variable declaration
-// This includes the type information and name, but not the value
-struct Instance {
-	Instance();
-	Instance(int type, string name, vector<int> size=vector<int>());
-	~Instance();
-	
-	int type = -1;    // Type of the instance
-	string name;      // Name of the instance
-	vector<int> size; // Array dimensions, if any
+using arithmetic::Instance;
 
-	// Prints the instance details for debugging
-	void print() const;
-};
-
-// Equality comparison for instances - note that name is NOT considered
-// for equality, only type and dimensions (semantic equality, not syntactic)
-bool operator==(const Instance &i0, const Instance &i1);
+void printInstance(const Instance &inst);
 
 struct VariantId {
 	int term = -1;

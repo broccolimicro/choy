@@ -164,3 +164,28 @@ Selection and scheduling
   follow each validated implementation link with prgm.varAt(link).
 * In sim.cpp and bin/ckt/tests/build.cpp use the selected term ID directly.
   The active unpack.cpp whole-program save needs no change.
+
+Shared instance declarations
+============================
+
+Build ../arithmetic after ../common. Add -I../arithmetic and link
+-larithmetic after -lbok and before -lcommon. Rebuild all consumers
+because the layout of members, arguments and symbol tables changed.
+
+bok::Instance now names arithmetic::Instance. Pass the name first.
+For a named structure use
+
+    Before    bok::Instance field(typeId, "data", {2, 3});
+    After     using arithmetic::Signature;
+              bok::Instance field("data", Signature(Signature::TYPE, typeId, {2, 3}));
+
+If a resolved signature is available, pass it directly to preserve its
+kind and encoding. In lib/interpret_bok/import.cpp migrate import_instance
+and callers that construct arguments. Read field.type.id and
+field.type.bounds in place of field.type and field.size. Use
+field.type.empty() for failed symbol lookup. An explicit missing instance
+is bok::Instance("", Signature(Signature::UNKNOWN)).
+
+Use prog.print(field) or bok::printInstance(field) instead of field.print().
+Compare resolved signatures for argument compatibility. Decl comparison
+continues to ignore argument names and defaults.

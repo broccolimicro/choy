@@ -1,44 +1,15 @@
 #include "instance.h"
 
-#include <common/message.h>
+#include <cstdio>
 
 namespace bok {
 
-Instance::Instance() {
-}
-
-Instance::Instance(int type, string name, vector<int> size) {
-	this->type = type;
-	this->name = name;
-	this->size = size;
-}
-
-Instance::~Instance() {
-}
-
-void Instance::print() const {
-	printf("instance %d %s {", type, name.c_str());
-	for (int i = 0; i < (int)size.size(); i++) {
-		printf("%d ", size[i]);
+void printInstance(const Instance &inst) {
+	printf("instance %d %s {", inst.type.id, inst.name.c_str());
+	for (int bound : inst.type.bounds) {
+		printf("%d ", bound);
 	}
 	printf("}\n");
-}
-
-bool operator==(const Instance &i0, const Instance &i1) {
-	// Note: We don't compare names - two instances with different names
-	// but the same type and dimensions are considered equal. This is 
-	// semantic equality rather than syntactic equality.
-	if (i0.type != i1.type or i0.size.size() != i1.size.size()) {
-		return false;
-	}
-	
-	for (int i = 0; i < (int)i0.size.size(); i++) {
-		if (i0.size[i] != i1.size[i]) {
-			return false;
-		}
-	}
-	
-	return true;
 }
 
 Decl::Decl() {
@@ -63,7 +34,7 @@ Decl::~Decl() {
 void Decl::print() const {
 	printf("decl %d %s {\n", recv, name.c_str());
 	for (int i = 0; i < (int)args.size(); i++) {
-		args[i].print();
+		printInstance(args[i]);
 	}
 	printf("} %d hash=%zu\n", ret, argsHash);
 }
@@ -79,7 +50,14 @@ bool operator==(const Decl &d0, const Decl &d1) {
 		}
 
 		for (int i = 0; i < (int)d0.args.size(); i++) {
-			if (not (d0.args[i] == d1.args[i])) {
+			const auto &a = d0.args[i].type;
+			const auto &b = d1.args[i].type;
+			// Missing type IDs can occur during lookup. Arithmetic compares resolved signatures only.
+			if (a.empty() or b.empty()) {
+				if (a.kind != b.kind or a.id != b.id or a.bounds != b.bounds) {
+					return false;
+				}
+			} else if (a != b) {
 				return false;
 			}
 		}

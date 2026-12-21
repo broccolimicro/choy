@@ -3,6 +3,7 @@
 #include <bok/expand.h>
 
 using namespace bok;
+using arithmetic::Signature;
 
 // Helper function to create a program with nested types for testing
 Program createNestedTypesProgram() {
@@ -17,15 +18,15 @@ Program createNestedTypesProgram() {
 
 	// Create a branch type with leaf members
 	Type branchType = Type::typeOf("Branch");
-	branchType.members.push_back(Instance(leafIdx, "leaf1"));
-	branchType.members.push_back(Instance(leafIdx, "leaf2"));
+	branchType.members.push_back(Instance("leaf1", Signature(Signature::TYPE, leafIdx)));
+	branchType.members.push_back(Instance("leaf2", Signature(Signature::TYPE, leafIdx)));
 	int branchIdx = prog.createType(modIdx, branchType);
 
 	// Create a root type with branch and leaf members
 	Type rootType = Type::typeOf("Root");
-	rootType.members.push_back(Instance(branchIdx, "branch1"));
-	rootType.members.push_back(Instance(branchIdx, "branch2"));
-	rootType.members.push_back(Instance(leafIdx, "leaf3"));
+	rootType.members.push_back(Instance("branch1", Signature(Signature::TYPE, branchIdx)));
+	rootType.members.push_back(Instance("branch2", Signature(Signature::TYPE, branchIdx)));
+	rootType.members.push_back(Instance("leaf3", Signature(Signature::TYPE, leafIdx)));
 	prog.createType(modIdx, rootType);
 
 	return prog;
@@ -41,7 +42,7 @@ TEST(ExpandTest, Leaves) {
 
 	// Create an instance of the Root type
 	int rootTypeId = prog.findType("", "Root", 0);
-	Instance rootInst(rootTypeId, "rootVar");
+	Instance rootInst("rootVar", Signature(Signature::TYPE, rootTypeId));
 
 	// Start the expansion from the root instance
 	expander.start(rootInst);
@@ -71,7 +72,7 @@ TEST(ExpandTest, Branches) {
 
 	// Create an instance of the Root type
 	int rootTypeId = prog.findType("", "Root", 0);
-	Instance rootInst(rootTypeId, "rootVar");
+	Instance rootInst("rootVar", Signature(Signature::TYPE, rootTypeId));
 
 	// Start the expansion from the root instance
 	expander.start(rootInst);
@@ -98,7 +99,7 @@ TEST(ExpandTest, Root) {
 
 	// Create an instance of the Root type
 	int rootTypeId = prog.findType("", "Root", 0);
-	Instance rootInst(rootTypeId, "rootVar");
+	Instance rootInst("rootVar", Signature(Signature::TYPE, rootTypeId));
 
 	// Start the expansion from the root instance
 	expander.start(rootInst);
@@ -121,7 +122,7 @@ TEST(ExpandTest, Invalid) {
 		
 	// Create an instance of the Root type
 	int rootTypeId = prog.findType("", "Root", 0);
-	Instance rootInst(rootTypeId, "rootVar");
+	Instance rootInst("rootVar", Signature(Signature::TYPE, rootTypeId));
 
 	// Start the expansion from the root instance
 	expander.start(rootInst);
@@ -141,13 +142,13 @@ TEST(ExpandTest, DistinguishesTypesAtSameLocalPosition) {
 	int a = prog.getModule("a");
 	int b = prog.getModule("b");
 	int leaf = prog.createType(a, Type::typeOf("Node"));
-	int root = prog.createType(b, Type::typeOf("Node", {Instance(leaf, "child")}));
+	int root = prog.createType(b, Type::typeOf("Node", {Instance("child", Signature(Signature::TYPE, leaf))}));
 	VariableExpander members(prog);
 	members.registerType(leaf);
-	members.start(Instance(root, "root"));
+	members.start(Instance("root", Signature(Signature::TYPE, root)));
 	ASSERT_FALSE(members.done());
 	Instance child = members.next();
 	EXPECT_EQ(child.name, "root.child");
-	EXPECT_EQ(child.type, leaf);
+	EXPECT_EQ(child.type.id, leaf);
 	EXPECT_TRUE(members.done());
 }

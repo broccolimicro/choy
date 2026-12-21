@@ -29,6 +29,10 @@ Use `memberCount(type)` to count direct data members and
 A missing name returns `-1`. An invalid type ID yields zero members and
 no match, so use `typeValid` to distinguish it from an empty structure.
 
+`findInstance` currently wraps a looked-up ID and dimensions in a named
+`TYPE` signature. A missing type yields an empty signature. Classification
+of built-ins and numeric specialization are still pending in T14.
+
 ## Resolve a term
 
 [Typename and Prototype](../bok/proto.h) hold textual names. A prototype
@@ -51,8 +55,8 @@ names a method and requests a variant.
 
 [Declaration comparison](../bok/instance.cpp) first checks receiver and
 name. If both declarations specify their arguments, it compares the
-ordered types and array dimensions. Argument names and return types do
-not distinguish overloads. Otherwise, two available hashes must match.
+ordered signatures, including array dimensions. Argument names, defaults
+and return types do not distinguish overloads. Otherwise, two available hashes must match.
 With less information, several declarations can match the same query.
 
 Use `Program::createType(mod, type)` and `Program::createTerm(mod, term)`

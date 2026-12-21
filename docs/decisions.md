@@ -94,6 +94,8 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 - Program owns the concrete type and term registries.
 - **Pending** Program implements arithmetic's TypeSet directly.
 - Program manages declaration creation and lookup.
+- Bok uses arithmetic::Instance for members, arguments and local variables.
+- Argument names and default values do not distinguish overloads.
 - Data member positions follow zero-based declaration order within the containing type.
 - Member lookup counts direct data members only.
 - Program stores types in an append-only index_vector with program-wide integer IDs.

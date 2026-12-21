@@ -117,6 +117,7 @@ From this directory in a full Bok checkout, run
 
 ```sh
 make -C ../common
+make -C ../arithmetic
 make -C ../parse
 make -C ../boolean
 make lib

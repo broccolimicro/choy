@@ -36,7 +36,7 @@ void Type::print() const {
 	printf("type %d %s {\n", kind, name.c_str());
 	// Print all data members
 	for (int i = 0; i < (int)members.size(); i++) {
-		members[i].print();
+		printInstance(members[i]);
 	}
 	// Print all methods
 	for (int i = 0; i < (int)methods.size(); i++) {

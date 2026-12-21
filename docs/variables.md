@@ -1,7 +1,9 @@
 # Variables
 
-An [Instance](../bok/instance.h) carries a type ID, a name and array
-dimensions. A member, an argument and a local variable all use this
+[bok::Instance](../bok/instance.h) is an alias for `arithmetic::Instance`.
+It stores a name, a signature and an optional default value. The signature
+carries the registered type ID in `type.id` and array dimensions in
+`type.bounds`, outermost first. A member, an argument and a local variable all use this
 representation. The surrounding container gives the instance its role.
 
 ## Find a local name
@@ -9,7 +11,7 @@ representation. The surrounding container gives the instance its role.
 Each term has a [SymbolTable](../bok/symbol.cpp) with a root scope.
 `pushScope` appends a child and makes it current. `define` rejects a
 duplicate in the current scope. `find` walks toward the root and returns
-the first match, or a default instance if it finds none.
+the first match, or an unnamed instance with an empty signature if it finds none.
 
 For example, define an outer `x`, enter a child and define another `x`.
 The child declaration now wins. After `popScope`, lookup sees the outer

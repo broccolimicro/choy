@@ -1,6 +1,6 @@
 NAME          = bok
-DEPEND        = boolean parse common
-TEST_DEPEND   = boolean parse common
+DEPEND        = arithmetic boolean parse common
+TEST_DEPEND   = arithmetic boolean parse common
 
 COVERAGE ?= 0
 

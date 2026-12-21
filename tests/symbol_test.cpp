@@ -2,6 +2,7 @@
 #include <bok/symbol.h>
 
 using namespace bok;
+using arithmetic::Signature;
 
 // Helper function to set up a basic scope
 Scope createTestScope() {
@@ -9,9 +10,9 @@ Scope createTestScope() {
 	int typeId = 2;
 
 	// Add some variables to the scope
-	scope.tbl.push_back(Instance(typeId, "var1"));
-	scope.tbl.push_back(Instance(typeId, "var2"));
-	scope.tbl.push_back(Instance(typeId, "var3"));
+	scope.tbl.push_back(Instance("var1", Signature(Signature::TYPE, typeId)));
+	scope.tbl.push_back(Instance("var2", Signature(Signature::TYPE, typeId)));
+	scope.tbl.push_back(Instance("var3", Signature(Signature::TYPE, typeId)));
 
 	return scope;
 }
@@ -75,16 +76,16 @@ TEST(SymbolTableTest, VariableDefinition) {
 	int typeId = 2;
 
 	// Define variables in the initial scope
-	EXPECT_TRUE(symTable.define(Instance(typeId, "globalVar")));
+	EXPECT_TRUE(symTable.define(Instance("globalVar", Signature(Signature::TYPE, typeId))));
 
 	// Try to define a variable with the same name (should fail)
-	EXPECT_FALSE(symTable.define(Instance(typeId, "globalVar")));
+	EXPECT_FALSE(symTable.define(Instance("globalVar", Signature(Signature::TYPE, typeId))));
 
 	// Create a new scope
 	symTable.pushScope();
 
 	// Define variables in the new scope
-	EXPECT_TRUE(symTable.define(Instance(typeId, "localVar")));
+	EXPECT_TRUE(symTable.define(Instance("localVar", Signature(Signature::TYPE, typeId))));
 
 	// Variable in global scope should be accessible
 	Instance globalInstance = symTable.find("globalVar");
@@ -96,14 +97,14 @@ TEST(SymbolTableTest, VariableDefinition) {
 
 	// Non-existent variable should return an empty instance
 	Instance nonExistent = symTable.find("nonexistent");
-	EXPECT_EQ(nonExistent.type, -1);
+	EXPECT_TRUE(nonExistent.type.empty());
 
 	// Return to global scope
 	symTable.popScope();
 
 	// Local variable should no longer be accessible
 	nonExistent = symTable.find("localVar");
-	EXPECT_EQ(nonExistent.type, -1);
+	EXPECT_TRUE(nonExistent.type.empty());
 }
 
 // Test variable shadowing
@@ -113,26 +114,26 @@ TEST(SymbolTableTest, VariableShadowing) {
 	int typeId2 = 4;
 
 	// Define a variable in the global scope
-	symTable.define(Instance(typeId1, "var"));
+	symTable.define(Instance("var", Signature(Signature::TYPE, typeId1)));
 
 	// The variable should have typeId1
 	Instance var = symTable.find("var");
-	EXPECT_EQ(var.type, 2);
+	EXPECT_EQ(var.type.id, 2);
 
 	// Create a new scope
 	symTable.pushScope();
 
 	// Define a variable with the same name but different type in the local scope
-	symTable.define(Instance(typeId2, "var"));
+	symTable.define(Instance("var", Signature(Signature::TYPE, typeId2)));
 
 	// The variable should now have typeId2 (shadowing the global one)
 	var = symTable.find("var");
-	EXPECT_EQ(var.type, 4);
+	EXPECT_EQ(var.type.id, 4);
 
 	// Return to global scope
 	symTable.popScope();
 
 	// The variable should have typeId1 again
 	var = symTable.find("var");
-	EXPECT_EQ(var.type, 2);
+	EXPECT_EQ(var.type.id, 2);
 } 

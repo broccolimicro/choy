@@ -77,7 +77,7 @@ Instance SymbolTable::find(string name) const {
 	if (i >= 0 and index >= 0) {
 		return scope[i].tbl[index];
 	}
-	return Instance();
+	return Instance("", arithmetic::Signature(arithmetic::Signature::UNKNOWN));
 }
 
 }

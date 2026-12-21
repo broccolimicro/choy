@@ -24,7 +24,7 @@ void VariableExpander::search() {
 	// This is a depth-first traversal of the type hierarchy
 	// that stops when it encounters a registered type
 	while (not done()) {
-		int type = stack.back().name.type;
+		int type = stack.back().name.type.id;
 		if (stack.back().index < 0) {
 			// First visit to this type - check if it's already registered
 			if (registry.find(type) != registry.end()) {
