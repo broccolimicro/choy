@@ -99,3 +99,68 @@ for calls to getPrototype or verifyImpl.
 
 For module-grouped output, iterate prog.mods and then each module's
 terms list. Project::save still groups output by module.
+
+Host migration checklist
+========================
+
+The enclosing bin/ckt and lib/interpret_bok still use the previous API.
+The paths below are relative to bin/ckt/src unless otherwise indicated.
+
+Loading and exporting
+---------------------
+
+* Update format/{astg,bok,cog,gc,gds,prs,spice} declarations and definitions
+  together with their registrations in format.cpp. Return only registered
+  term IDs from loaders. Keep an empty result for a failed lookup. Update
+  writer and linker signatures where present, including format/verilog.
+* For format/bok.cpp, migrate lib/interpret_bok/import and export interfaces
+  too. Use prog.terms[currTerm].symb for a program-wide currTerm. Store a
+  variant choice in each implementation link, even when the choice is root.
+* In format/cell.cpp, iterate int IDs in mod.terms. update_library needs
+  mutable Program access to pass prog.terms[id] to import_cell.
+* Keep file identity independent of registration order. For project app
+  and term app/unit.f, the three paths relative to the project root are
+
+      build/src/unit/<prototype.mangle(false)>.<ext>
+      build/src/unit/module.<ext>
+      build/src/project.<ext>
+
+  Project::load uses the IDs returned by the current loader to rediscover
+  these paths. A fresh Program can assign different IDs. Same-dialect
+  siblings can still collide (B18). Check file contents as well as the
+  aggregate save result (B15).
+
+Selection and scheduling
+------------------------
+
+* Split the scope of Build::push in bok/builder.{h,cpp} and build.cpp.
+  Expand whole-program and module requests into term IDs. Preserve the
+  queue's distinction between a term and a specific variant, including
+  during deduplication. The builder chooses the last variant of an
+  unspecified term at dequeue time. Skip terms with no variants before
+  computing that index. Pass only a valid VariantId to a pass.
+* In pass/link.cpp keep the selected variant when requeuing the caller.
+  Resolve dependencies in the caller's module and queue each matching term.
+
+      int owner = prgm.terms[id.term].mod;
+      for (const auto &proto : ref->link(builder.proj, prgm, id)) {
+          auto matches = prgm.findTerms(proto, owner);
+          // Diagnose missing matches, then enqueue term IDs.
+      }
+
+  B05 still affects lookup of unqualified argument types.
+* Update pass headers and definitions together. Replace id.hasVar() with
+  prgm.varValid(id). In chp_to_flow, create subterms in the parent's
+  module. In spi_to_gds, create cells in the technology module. Keep
+  the newly selected child when continuing a pipeline.
+
+      int child = prgm.terms[id.term].createVariant(bok::Variant("circ", pr, id.var));
+      bok::VariantId next{id.term, child};
+
+* In show.cpp and compare.cpp, branch on module-only requests before
+  term lookup. Use findModule, check modValid and walk mods[m].terms.
+  Never infer the module from matches[0]. For pairwise comparisons expand
+  each side independently. In verifyImpl keep parent indices local and
+  follow each validated implementation link with prgm.varAt(link).
+* In sim.cpp and bin/ckt/tests/build.cpp use the selected term ID directly.
+  The active unpack.cpp whole-program save needs no change.

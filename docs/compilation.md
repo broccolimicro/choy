@@ -25,6 +25,9 @@ the host coordinates several operations through a single variant.
 id.var = prgm.terms[id.term].createVariant(bok::Variant("circ", pr, id.var));
 ```
 
+This example uses the flattened API. The host still needs the
+[builder and pass migration](../MIGRATION).
+
 The incoming variant index becomes the new variant's parent.
 [createVariant](../bok/term.cpp) appends the child index to its parent's
 list and returns the new index. The host can continue to SPICE and layout

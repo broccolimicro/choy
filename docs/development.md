@@ -25,12 +25,13 @@ headers and the test entry point under `googletest/` and libraries under
 | [program_test.cpp](../tests/program_test.cpp) | `ProgramTest.*` | Type creation, global interfaces, lookup and access |
 | [symbol_test.cpp](../tests/symbol_test.cpp) | `ScopeTest.*:SymbolTableTest.*` | Scope hierarchy, declaration conflicts and shadowing |
 | [expand_test.cpp](../tests/expand_test.cpp) | `ExpandTest.*` | Leaf, branch, root and empty registration |
+| [project_test.cpp](../tests/project_test.cpp) | `ProjectSave.*:ProjectLoad.*:Compilation.*` | Export scope, artifact recovery and direct linker and pass callbacks |
 
 For example, run `./test --gtest_filter='ExpandTest.*'` to check expansion.
 
-The local suite does not directly cover prototype round trips, overload
-matching, variant derivation, metadata, project loading and saving,
-technology selection or pass planning. For integration work, trace the
+The project tests use small registered formats and invoke callbacks directly.
+They leave host format compatibility, technology selection and pass planning
+to separate checks. For integration work, trace the
 [host build](architecture.md#follow-a-build) and inspect the actual
 generated files. The two missing-return warnings in [pass.cpp](../bok/pass.cpp)
 concern paths outside these tests.

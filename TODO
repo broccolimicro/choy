@@ -94,7 +94,7 @@ Architecture work
 Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
 ---------------------------------------------------------------------
 
-[ ] T02  Flatten Program storage in independently reviewable steps.
+[x] T02  Flatten Program storage in independently reviewable steps.
     Follow docs/decisions.md sections 8 and 9 and proposals/registry.md.
     Keep lookup bug fixes separate. Record caller changes in MIGRATION.
 
@@ -124,7 +124,7 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
         Check that global traversal visits each term once in registration
         order and each module retains its own declaration order.
 
-    [ ] 6. Audit project and pass interfaces and their bin/ckt callers.
+    [x] 6. Audit project and pass interfaces and their bin/ckt callers.
         Verify loading, saving, linking and pass selection target the intended
         program, module, term or variant. Check exported names and paths.
         Document outstanding downstream migrations with examples.
