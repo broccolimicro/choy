@@ -129,7 +129,7 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
         program, module, term or variant. Check exported names and paths.
         Document outstanding downstream migrations with examples.
 
-[ ] T14  7. Implement arithmetic TypeSet directly on Program after T02.
+[ ] T14  7. Implement arithmetic TypeSet with a module-scoped Resolver after T02.
     Use ../arithmetic/arithmetic/type.h as the interface contract. Resolve
     module context, numeric family IDs and encoding storage (questions 8).
     Check stable template specializations, overloads, receivers, membership,
@@ -141,13 +141,20 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
     [x] 2b. Return the stored member signature from memberType.
     [x] 3a. Reuse arithmetic::Type for names, parameters and members.
     [ ] 3b. Establish module context for resolveType and resolveTerm.
-        Decide how Program receives the current module when TypeSet passes
-        no module ID. Test local shadowing, global fallback and explicit
+        Give Resolver a Program reference and the referring module ID.
+        Test local shadowing, global fallback and explicit
         global lookup across two modules with the same local name.
     [ ] 3c. Implement resolveType for named, non-template declarations.
         Return the registered ID in the signature. Check repeated lookup
         after registry growth and ensure failed lookup creates no type.
     [ ] 3d. Resolve and register type template specializations.
+        Index templates separately from concrete types. Coordinate with
+        arithmetic TASK014 on preserving template identity across modules.
+        Check templates first even for bare names. Register Vector<16>
+        first, then verify Vector with default N=8 reuses Vector<8>.
+        Add an independent concrete Vector and verify the bare reference
+        reports ambiguity with or without a cached specialization.
+        Test a nested declaration depending only on an outer parameter.
         Evaluate arithmetic::TypeTemplate with concrete parameters. Keep
         the template reusable. Verify identical requests reuse an ID and
         distinct arguments produce distinct declarations and member types.
@@ -157,6 +164,13 @@ Registry and hierarchy (proposals/registry.md, proposals/hierarchy.md)
         widening, reuse of a result ID as a family selector and two
         families with identical encodings. Check all encoding fields.
     [ ] 4. Implement resolveTerm, termInputs and termOutputs.
+        Register module types and constant module values. Coordinate with
+        arithmetic TASK013 on removing module receivers at check time.
+        Check templates before concrete terms even for calls without
+        template arguments. Verify omitted and explicit defaults select
+        the same term ID for the same input signatures.
+        Verify a matching independent concrete overload makes the call
+        with omitted defaults ambiguous in either registration order.
         Check overloads, receivers, template arguments and ambiguity.
         Verify input order and zero, single and tuple outputs by term ID.
     [ ] 5. Implement isConstExpr and test Program through arithmetic::TypeSet.

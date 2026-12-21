@@ -92,7 +92,11 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 
 - A data type describes stored data and an interface describes supported behavior.
 - Program owns the concrete type and term registries.
-- **Pending** Program implements arithmetic's TypeSet directly.
+- **Pending** A module-scoped Resolver implements arithmetic's TypeSet over Program.
+- **Pending** Unqualified names use the referring module as their lookup context.
+- **Pending** Each module has a registered type and a constant structure containing its type and term declarations.
+- **Pending** A module receiver selects the lookup namespace and is removed before execution.
+- **Pending** Selecting a type template preserves the declaration until invocation.
 - Program manages declaration creation and lookup.
 - bok::Type extends arithmetic::Type with module ownership, declaration kind and methods.
 - Bok uses arithmetic::Instance for members, arguments and local variables.
@@ -113,7 +117,13 @@ See [open questions](../proposals/questions.md) for unsettled choices and
 - VariantId pairs a term ID with a variant index local to that term.
 - Term implementation links select a specific variant of the referenced term.
 - Module selections use explicit entry points separate from term IDs.
-- **Pending** Keep template definitions and concrete specializations as distinct registry entries.
+- **Pending** Register fully concrete declarations directly.
+- **Pending** Keep declarations that depend on enclosing template parameters as templates until specialization.
+- **Pending** Within each module, check the template registry before the concrete registry for type references and calls.
+- **Pending** Apply template defaults before looking up a specialization, even when all template arguments are omitted.
+- **Pending** A type reference or call matching both a defaulted template and an independent concrete declaration is a compiler error.
+- **Pending** A template and its cached specialization count as one candidate.
+- **Pending** Store template declarations and concrete specializations in separate registries.
 - **Pending** Give each specialization a distinct ID, subject to the open numeric built-in question.
 - **Pending** The chan interface is parameterized by the communicated data type.
 - **Pending** Different protocols may implement chan and different encodings may implement fixed.

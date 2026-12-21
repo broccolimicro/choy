@@ -132,8 +132,10 @@ encodings can implement `fixed`. A connection between incompatible
 encodings needs a converter. A cast between custom encodings should
 invoke the corresponding conversion term.
 
-Program already assigns the integer IDs arithmetic expects. It will
-implement arithmetic's `TypeSet` directly. If addition needs a wider result, arithmetic can ask
+Program already assigns the integer IDs arithmetic expects. The planned
+[Resolver](../proposals/registry.md) will implement arithmetic's `TypeSet`
+with the referring module as its lookup context. If addition needs a
+wider result, arithmetic can ask
 the registry for the corresponding specialization. How numeric built-ins
 share IDs and where the registry stores encoding fields remain open.
 

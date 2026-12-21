@@ -2,6 +2,30 @@
 
 [Decisions 1, 8 and 9](../docs/decisions.md) · [Questions 8 and 9](questions.md) · T01–T03
 
+## Resolve names in context
+
+Give each Resolver a Program reference and the referring module ID.
+Unqualified lookup starts there. For `geometry.distance(a, b)`, use the
+registered type of the constant module structure to select geometry.
+Resolve overloads with the call arguments. Only `a` and `b` reach the
+selected function. An ordinary method still receives its object.
+
+Keep type and term template registries separate from concrete entries.
+For `geometry.Vector<8>`, preserve the selected template declaration
+through invocation even if the caller declares its own Vector. Register
+concrete declarations directly. A declaration without its own parameters
+can still depend on parameters of an enclosing template.
+
+Within each module, check templates first. For `Vector<N=8>`, both
+`Vector` and `Vector<8>` select the same specialization. An existing
+`Vector<16>` must never become the default just because it was registered
+first. Apply the same rule to calls before matching concrete overloads.
+
+Check independent concrete declarations before committing to a template
+match. If the same module also declares a concrete `Vector`, report
+`Vector` as ambiguous. A cached specialization of the matching template
+counts only once. Apply the same check to calls with matching inputs.
+
 ## Give a resolved call one identity
 
 Return the [program-wide term ID](../docs/program.md#keep-track-of-identity)
