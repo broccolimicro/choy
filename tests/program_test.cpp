@@ -52,6 +52,43 @@ TEST(ProgramTest, TypeCreation) {
 	EXPECT_EQ(prog.types[typeIdx2].kind, Type::INTERFACE);
 }
 
+TEST(ProgramTest, MemberPositionsFollowTheContainingType) {
+	Program prog;
+	int a = prog.getModule("A");
+	int b = prog.getModule("B");
+	int value = prog.createType(a, Type::typeOf("Value"));
+	int first = prog.createType(a, Type::typeOf("Packet", {{value, "data", {8}}}));
+	int second = prog.createType(b, Type::typeOf("Packet", {
+		{value, "tag"}, {value, "size"}, {value, "data", {8}}
+	}));
+
+	EXPECT_EQ(prog.memberCount(value), 0);
+	EXPECT_EQ(prog.resolveMember(value, "data"), -1);
+	EXPECT_EQ(prog.memberCount(first), 1);
+	EXPECT_EQ(prog.resolveMember(first, "data"), 0);
+	EXPECT_EQ(prog.resolveMember(first, "tag"), -1);
+	EXPECT_EQ(prog.memberCount(second), 3);
+	EXPECT_EQ(prog.resolveMember(second, "tag"), 0);
+	EXPECT_EQ(prog.resolveMember(second, "size"), 1);
+	EXPECT_EQ(prog.resolveMember(second, "data"), 2);
+
+	for (int i = 0; i < 256; i++) {
+		prog.createType(b, Type::typeOf("Extra" + std::to_string(i)));
+	}
+	EXPECT_EQ(prog.resolveMember(first, "data"), 0);
+	EXPECT_EQ(prog.resolveMember(second, "data"), 2);
+}
+
+TEST(ProgramTest, MemberLookupExcludesMethodsAndMissingTypes) {
+	Program prog;
+	int mod = prog.getModule("A");
+	int iface = prog.createType(mod, Type::interfaceOf("Port", {Decl("read", {})}));
+	for (int type : {iface, -1, iface + 1}) {
+		EXPECT_EQ(prog.memberCount(type), 0);
+		EXPECT_EQ(prog.resolveMember(type, "read"), -1);
+	}
+}
+
 // Test global types
 TEST(ProgramTest, GlobalTypes) {
 	Program prog;

@@ -23,6 +23,12 @@ untrusted result.
 declarations. `typeOf` constructs a regular type and `interfaceOf` constructs
 an interface with methods and no data members. The method bodies live on terms.
 
+Use `memberCount(type)` to count direct data members and
+`resolveMember(type, "data")` to find the zero-based position in
+`types[type].members`. An array counts as one member. Methods are excluded.
+A missing name returns `-1`. An invalid type ID yields zero members and
+no match, so use `typeValid` to distinguish it from an empty structure.
+
 ## Resolve a term
 
 [Typename and Prototype](../bok/proto.h) hold textual names. A prototype

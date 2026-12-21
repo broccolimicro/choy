@@ -51,6 +51,10 @@ struct Program {
 	vector<int> findTerms(int mod, const Decl &decl) const;
 	int getTerm(int mod, Decl decl);
 
+	// Data member positions are local to the registered type.
+	int memberCount(int type) const;
+	int resolveMember(int type, string name) const;
+
 	// Finds a type across all modules by its qualified name
 	// First searches in the global module, then in the module at 'index'
 	// For qualified names (like "mod.type"), searches in the specified module

@@ -56,6 +56,23 @@ int Program::findType(int mod, const string &name) const {
 	return -1;
 }
 
+int Program::memberCount(int type) const {
+	return typeValid(type) ? (int)types[type].members.size() : 0;
+}
+
+int Program::resolveMember(int type, string name) const {
+	if (not typeValid(type)) {
+		return -1;
+	}
+	const auto &members = types[type].members;
+	for (int i = 0; i < (int)members.size(); i++) {
+		if (members[i].name == name) {
+			return i;
+		}
+	}
+	return -1;
+}
+
 vector<int> Program::findTerms(int mod, const Decl &decl) const {
 	vector<int> result;
 	for (int id : mods[mod].terms) {
